@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Profile — AppDiv InternFlow</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <img src="../assets/images/appdiv-logo.png" alt="AppDiv" class="sidebar-logo-img">
+        <div class="sidebar-brand-text"><span class="sidebar-brand-name">AppDiv</span><span class="sidebar-brand-sub">InternFlow</span></div>
+      </div>
+      <nav class="sidebar-nav" id="profileNav"></nav>
+      <div class="sidebar-footer">
+        <button class="sidebar-btn-logout" onclick="window.Auth.logout()"><i class="fas fa-right-from-bracket"></i><span>Sign Out</span></button>
+      </div>
+    </aside>
+
+    <div class="main-content">
+      <header class="topnav">
+        <div class="topnav-left">
+          <button class="hamburger-btn" onclick="window.App.toggleSidebar()"><i class="fas fa-bars"></i></button>
+          <div class="breadcrumb">
+            <a href="javascript:void(0)" id="dashBreadcrumbLink">Dashboard</a>
+            <span>/</span>
+            <span class="breadcrumb-current">User Profile</span>
+          </div>
+        </div>
+        <div class="topnav-right">
+          <button class="theme-toggle-btn" onclick="window.App.toggleTheme()"><i class="fas fa-moon"></i></button>
+          <div class="user-menu-wrapper">
+            <button class="user-trigger" id="userTrigger">
+              <div class="avatar avatar-sm" id="userAvatar">--</div>
+              <div class="user-meta"><div class="user-meta-name" id="userName">User</div><div class="user-meta-role" id="userRole">Role</div></div>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div class="page-body" style="max-width:900px; margin:0 auto; width:100%;">
+        <!-- Profile Header Card -->
+        <div class="card" style="padding:0; overflow:hidden; margin-bottom:24px;">
+          <div style="height:120px; background:linear-gradient(135deg, #1E1B4B 0%, #4F46E5 100%);"></div>
+          <div style="padding:0 28px 24px; position:relative; margin-top:-48px; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px;">
+            <div style="display:flex; align-items:flex-end; gap:18px;">
+              <div class="avatar avatar-xl" style="border:4px solid var(--card-bg);" id="profileBigAvatar">--</div>
+              <div>
+                <h2 style="font-size:1.45rem; font-weight:800; color:var(--text-primary);" id="profileFullName">--</h2>
+                <div style="font-size:0.875rem; color:var(--text-secondary);" id="profileRoleTitle">--</div>
+              </div>
+            </div>
+            <button class="btn btn-secondary" onclick="window.App.showModal('editProfileModal')"><i class="fas fa-pen-to-square"></i> Edit Information</button>
+          </div>
+        </div>
+
+        <!-- Information Card -->
+        <div class="card" style="padding:28px;">
+          <h3 class="card-title" style="margin-bottom:20px;"><i class="fas fa-id-card" style="color:var(--primary);"></i> Account Details & Affiliation</h3>
+          
+          <div class="form-row" style="margin-bottom:18px;">
+            <div>
+              <span class="text-muted" style="font-size:0.75rem; font-weight:700; text-transform:uppercase;">Email Address</span>
+              <div style="font-weight:600; margin-top:2px;" id="profEmail">--</div>
+            </div>
+            <div>
+              <span class="text-muted" style="font-size:0.75rem; font-weight:700; text-transform:uppercase;">Phone Number</span>
+              <div style="font-weight:600; margin-top:2px;" id="profPhone">--</div>
+            </div>
+          </div>
+
+          <div class="form-row" style="margin-bottom:18px;">
+            <div>
+              <span class="text-muted" style="font-size:0.75rem; font-weight:700; text-transform:uppercase;">Department / Division</span>
+              <div style="font-weight:600; margin-top:2px;" id="profDept">--</div>
+            </div>
+            <div>
+              <span class="text-muted" style="font-size:0.75rem; font-weight:700; text-transform:uppercase;">University / Institution</span>
+              <div style="font-weight:600; margin-top:2px;" id="profUniv">--</div>
+            </div>
+          </div>
+
+          <div style="margin-top:20px;">
+            <span class="text-muted" style="font-size:0.75rem; font-weight:700; text-transform:uppercase;">Biography / Summary</span>
+            <p style="font-size:0.9rem; color:var(--text-secondary); line-height:1.6; margin-top:4px;" id="profBio">--</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Profile Modal -->
+  <div class="modal-overlay" id="editProfileModal">
+    <div class="modal" style="max-width:500px;">
+      <div class="modal-header">
+        <h3 class="modal-title"><i class="fas fa-user-pen" style="color:var(--primary); margin-right:8px;"></i> Edit Profile</h3>
+        <button class="modal-close" data-modal-close><i class="fas fa-xmark"></i></button>
+      </div>
+      <form onsubmit="handleSaveProfile(event)">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input type="text" id="editName" class="form-input" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone Number</label>
+            <input type="text" id="editPhone" class="form-input">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Biography / Scope</label>
+            <textarea id="editBio" class="form-textarea"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-modal-close>Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/tasks.js"></script>
+
+  <script>
+    let currentUser = null;
+    let viewedUser = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      currentUser = await window.App.initPage();
+      if (!currentUser) return;
+      window.App.setSidebarActive('profile');
+
+      renderNav();
+      const urlParams = new URLSearchParams(window.location.search);
+      const targetId = urlParams.get('id') || currentUser.id;
+
+      const res = await window.App.apiCall(`users/view.php?id=${targetId}`);
+      if (res.success && res.data.user) {
+        viewedUser = res.data.user;
+        renderProfile();
+      } else {
+        window.App.showToast('User profile not found.', 'error');
+      }
+    });
+
+    function renderNav() {
+      const nav = document.getElementById('profileNav');
+      const isSupervisor = currentUser.role === 'supervisor';
+      document.getElementById('dashBreadcrumbLink').href = isSupervisor ? 'supervisor-dashboard.html' : 'intern-dashboard.html';
+
+      if (isSupervisor) {
+        nav.innerHTML = `
+          <div class="nav-section-title">Overview</div>
+          <div class="nav-item"><a href="supervisor-dashboard.html" class="nav-link"><i class="fas fa-house nav-icon"></i><span class="nav-label">Dashboard</span></a></div>
+          <div class="nav-item"><a href="interns.html" class="nav-link"><i class="fas fa-users nav-icon"></i><span class="nav-label">Interns</span></a></div>
+          <div class="nav-item"><a href="tasks.html" class="nav-link"><i class="fas fa-list-check nav-icon"></i><span class="nav-label">Task Management</span></a></div>
+          <div class="nav-section-title">Workflow</div>
+          <div class="nav-item"><a href="reviews.html" class="nav-link"><i class="fas fa-magnifying-glass-check nav-icon"></i><span class="nav-label">Review Submissions</span></a></div>
+          <div class="nav-item"><a href="messages.html" class="nav-link"><i class="fas fa-comments nav-link"><i class="fas fa-comments nav-icon"></i><span class="nav-label">Discussion</span></a></div>
+          <div class="nav-item"><a href="reports.html" class="nav-link"><i class="fas fa-chart-pie nav-icon"></i><span class="nav-label">Reports & Analytics</span></a></div>
+          <div class="nav-section-title">System</div>
+          <div class="nav-item active"><a href="profile.html" class="nav-link"><i class="fas fa-user-tie nav-icon"></i><span class="nav-label">Profile</span></a></div>
+          <div class="nav-item"><a href="settings.html" class="nav-link"><i class="fas fa-sliders nav-icon"></i><span class="nav-label">Settings</span></a></div>
+        `;
+      } else {
+        nav.innerHTML = `
+          <div class="nav-section-title">Internship</div>
+          <div class="nav-item"><a href="intern-dashboard.html" class="nav-link"><i class="fas fa-house nav-icon"></i><span class="nav-label">My Dashboard</span></a></div>
+          <div class="nav-item"><a href="tasks.html" class="nav-link"><i class="fas fa-list-check nav-icon"></i><span class="nav-label">Assigned Tasks</span></a></div>
+          <div class="nav-item"><a href="submissions.html" class="nav-link"><i class="fas fa-upload nav-icon"></i><span class="nav-label">My Submissions</span></a></div>
+          <div class="nav-item"><a href="messages.html" class="nav-link"><i class="fas fa-comments nav-icon"></i><span class="nav-label">Supervisor Chat</span></a></div>
+          <div class="nav-section-title">Account</div>
+          <div class="nav-item active"><a href="profile.html" class="nav-link"><i class="fas fa-user-graduate nav-icon"></i><span class="nav-label">My Profile</span></a></div>
+          <div class="nav-item"><a href="settings.html" class="nav-link"><i class="fas fa-sliders nav-icon"></i><span class="nav-label">Settings</span></a></div>
+        `;
+      }
+    }
+
+    function renderProfile() {
+      if (!viewedUser) return;
+      document.getElementById('profileBigAvatar').textContent = window.App.getInitials(viewedUser.full_name);
+      document.getElementById('profileFullName').textContent = viewedUser.full_name;
+      document.getElementById('profileRoleTitle').textContent = `${viewedUser.internship_position || (viewedUser.role === 'supervisor' ? 'Lead Supervisor' : 'Intern')} · AppDiv System Development`;
+      document.getElementById('profEmail').textContent = viewedUser.email;
+      document.getElementById('profPhone').textContent = viewedUser.phone || 'Not provided';
+      document.getElementById('profDept').textContent = viewedUser.department || 'AppDiv Engineering';
+      document.getElementById('profUniv').textContent = viewedUser.university || 'N/A';
+      document.getElementById('profBio').textContent = viewedUser.bio || 'AppDiv team member.';
+
+      document.getElementById('editName').value = viewedUser.full_name;
+      document.getElementById('editPhone').value = viewedUser.phone || '';
+      document.getElementById('editBio').value = viewedUser.bio || '';
+    }
+
+    async function handleSaveProfile(e) {
+      e.preventDefault();
+      const fullName = document.getElementById('editName').value.trim();
+      const phone = document.getElementById('editPhone').value.trim();
+      const bio = document.getElementById('editBio').value.trim();
+
+      const res = await window.App.apiCall('users/update.php', 'POST', {
+        id: viewedUser.id,
+        full_name: fullName,
+        phone,
+        bio
+      });
+
+      if (res.success) {
+        viewedUser.full_name = fullName;
+        viewedUser.phone = phone;
+        viewedUser.bio = bio;
+        window.App.hideModal('editProfileModal');
+        window.App.showToast('Profile information updated!', 'success');
+        renderProfile();
+      } else {
+        window.App.showToast(res.message, 'error');
+      }
+    }
+  </script>
+</body>
+</html>

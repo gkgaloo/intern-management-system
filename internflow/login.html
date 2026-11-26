@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — AppDiv InternFlow</title>
+  <!-- Google Fonts Inter -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/login.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body class="login-page">
+
+  <!-- Left Hero / Brand Section -->
+  <div class="login-left">
+    <div class="login-brand">
+      <img src="assets/images/appdiv-logo.png" alt="AppDiv Logo" class="login-logo-img">
+      <div class="brand-details">
+        <span class="brand-title">AppDiv InternFlow</span>
+        <span class="brand-subtitle">System Development Management</span>
+      </div>
+    </div>
+
+    <!-- Hero Illustration & Status Flow -->
+    <div class="login-illustration">
+      <div class="floating-cards-container">
+        <div class="status-floating-card">
+          <div class="status-card-icon blue"><i class="fas fa-tasks"></i></div>
+          <div class="status-card-text">
+            <div class="status-card-title">Task Assigned</div>
+            <div class="status-card-desc">Build Weather Application · High Priority</div>
+          </div>
+        </div>
+        <div class="status-floating-card">
+          <div class="status-card-icon green"><i class="fas fa-chart-line"></i></div>
+          <div class="status-card-text">
+            <div class="status-card-title">Progress Updated</div>
+            <div class="status-card-desc">Geleta Korma · 85% Completed</div>
+          </div>
+        </div>
+        <div class="status-floating-card">
+          <div class="status-card-icon purple"><i class="fas fa-certificate"></i></div>
+          <div class="status-card-text">
+            <div class="status-card-title">Task Approved</div>
+            <div class="status-card-desc">MySQL Database Schema · Completed</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="login-hero-text">
+        <h1 class="login-hero-title">Intern Task & Workflow Management</h1>
+        <p class="login-hero-subtitle">Connect, assign, track, review, and complete internship projects in one unified SaaS workspace.</p>
+        <div class="feature-bullets">
+          <div class="feature-bullet-item"><i class="fas fa-circle-check"></i> Real-time role-based access for Supervisors & Interns</div>
+          <div class="feature-bullet-item"><i class="fas fa-circle-check"></i> Interactive progress tracking and file submission review</div>
+          <div class="feature-bullet-item"><i class="fas fa-circle-check"></i> Discussion threads, supervisor feedback & automated reports</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="login-left-footer">
+      &copy; 2026 AppDiv System Development. All rights reserved.
+    </div>
+  </div>
+
+  <!-- Right Side Form Section -->
+  <div class="login-right">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="login-brand-badge">
+          <img src="assets/images/appdiv-logo.png" alt="AppDiv" style="width:18px; height:18px; object-fit:contain;">
+          <span>AppDiv Portal</span>
+        </div>
+        <h2 class="login-title">Welcome back</h2>
+        <p class="login-desc">Enter your credentials to access your dashboard</p>
+      </div>
+
+      <!-- Alert Notification -->
+      <div id="loginAlert" class="login-alert"></div>
+
+      <form id="loginForm" onsubmit="handleLoginSubmit(event)">
+        <!-- Email Input -->
+        <div class="form-group">
+          <label class="form-label" for="loginEmail">Email Address or Username</label>
+          <div class="input-wrapper">
+            <i class="fas fa-envelope input-icon-left"></i>
+            <input type="email" id="loginEmail" class="login-input" placeholder="name@appdiv.com or internflow.com" required autocomplete="email">
+          </div>
+        </div>
+
+        <!-- Password Input with Show/Hide -->
+        <div class="form-group">
+          <label class="form-label" for="loginPassword">Password</label>
+          <div class="input-wrapper">
+            <i class="fas fa-lock input-icon-left"></i>
+            <input type="password" id="loginPassword" class="login-input" placeholder="Enter your password" required autocomplete="current-password" style="padding-right:44px;">
+            <button type="button" id="passwordToggleBtn" class="password-toggle-btn" title="Toggle password visibility">
+              <i class="fas fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Remember Me & Forgot Password -->
+        <div class="form-options-bar">
+          <label class="remember-checkbox-label">
+            <input type="checkbox" id="rememberMeCheckbox">
+            <span>Remember me</span>
+          </label>
+          <a href="javascript:void(0)" class="forgot-password-link" onclick="openForgotPasswordModal()">Forgot password?</a>
+        </div>
+
+        <!-- Submit Button with Spinner -->
+        <button type="submit" id="loginSubmitBtn" class="btn-login-submit">
+          <span id="loginBtnLabel">Sign In to Dashboard</span>
+          <div id="loginBtnSpinner" class="spinner-inline"></div>
+          <i class="fas fa-arrow-right" id="loginBtnArrow"></i>
+        </button>
+      </form>
+
+      <!-- Demo Accounts Fast Selector -->
+      <div class="demo-credentials-box">
+        <div class="demo-credentials-header" onclick="toggleDemoDrawer()">
+          <span class="demo-credentials-title">
+            <i class="fas fa-key"></i> Quick Demo Accounts
+          </span>
+          <i class="fas fa-chevron-down" id="demoDrawerChevron" style="font-size:0.75rem; color:#4F46E5; transition:0.2s;"></i>
+        </div>
+
+        <div class="demo-account-cards" id="demoAccountsDrawer">
+          <!-- Supervisor Account -->
+          <div class="demo-pill" onclick="fillDemoCredentials('raju@internflow.com', 'Admin@1234')">
+            <div class="demo-pill-left">
+              <div class="avatar avatar-xs">RM</div>
+              <div>
+                <div class="demo-pill-role">Raju Mesfin</div>
+                <div class="demo-pill-email">raju@internflow.com</div>
+              </div>
+            </div>
+            <span class="demo-pill-badge" style="background:#EEF2FF; color:#4F46E5;">Supervisor</span>
+          </div>
+
+          <!-- Intern Account -->
+          <div class="demo-pill" onclick="fillDemoCredentials('geleta@internflow.com', 'Intern@1234')">
+            <div class="demo-pill-left">
+              <div class="avatar avatar-xs" style="background:linear-gradient(135deg, #10B981, #0EA5E9);">GK</div>
+              <div>
+                <div class="demo-pill-role">Geleta Korma</div>
+                <div class="demo-pill-email">geleta@internflow.com</div>
+              </div>
+            </div>
+            <span class="demo-pill-badge" style="background:#ECFDF5; color:#065F46;">Intern</span>
+          </div>
+
+          <!-- First-Login Intern -->
+          <div class="demo-pill" onclick="fillDemoCredentials('hana@internflow.com', 'Temp@1234')">
+            <div class="demo-pill-left">
+              <div class="avatar avatar-xs" style="background:linear-gradient(135deg, #F59E0B, #EF4444);">HT</div>
+              <div>
+                <div class="demo-pill-role">Hana Tesfaye</div>
+                <div class="demo-pill-email">hana@internflow.com</div>
+              </div>
+            </div>
+            <span class="demo-pill-badge" style="background:#FFFBEB; color:#92400E;">New Intern</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Forgot Password Modal -->
+  <div class="modal-overlay" id="forgotPasswordModal">
+    <div class="modal" style="max-width:460px;">
+      <div class="modal-header">
+        <h3 class="modal-title"><i class="fas fa-shield-halved" style="color:var(--primary); margin-right:8px;"></i> Reset Password</h3>
+        <button class="modal-close" data-modal-close><i class="fas fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div id="forgotStep1">
+          <p style="font-size:0.875rem; color:var(--text-secondary); margin-bottom:18px; line-height:1.5;">
+            Enter your registered AppDiv email address to receive password reset instructions.
+          </p>
+          <div class="form-group">
+            <label class="form-label">Registered Email</label>
+            <input type="email" id="forgotEmail" class="form-input" placeholder="e.g. geleta@internflow.com">
+          </div>
+          <div id="forgotModalAlert" style="display:none; padding:10px; border-radius:8px; font-size:0.825rem; margin-bottom:12px;"></div>
+        </div>
+
+        <div id="forgotStep2" style="display:none;">
+          <div style="background:#ECFDF5; border:1px solid #A7F3D0; border-radius:8px; padding:12px; font-size:0.825rem; color:#065F46; margin-bottom:16px;">
+            <i class="fas fa-check-circle"></i> Verification code verified! Enter your new password below.
+          </div>
+          <div class="form-group">
+            <label class="form-label">New Password</label>
+            <input type="password" id="forgotNewPassword" class="form-input" placeholder="At least 6 characters">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Confirm New Password</label>
+            <input type="password" id="forgotConfirmPassword" class="form-input" placeholder="Confirm your new password">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-modal-close>Cancel</button>
+        <button class="btn btn-primary" id="forgotSubmitBtn" onclick="handleForgotSubmit()">Send Reset Code</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript Modules -->
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+
+  <script>
+    // Check if already authenticated on backend
+    (async () => {
+      const user = await window.Auth.checkSession();
+      if (user) {
+        if (user.must_change_password === 1) {
+          window.location.href = 'change-password.html';
+        } else if (user.role === 'supervisor') {
+          window.location.href = 'pages/supervisor-dashboard.html';
+        } else {
+          window.location.href = 'pages/intern-dashboard.html';
+        }
+      }
+    })();
+
+    // Initialize Remembered Email
+    document.addEventListener('DOMContentLoaded', () => {
+      const rememberedEmail = window.Auth.getRememberedEmail();
+      const emailInput = document.getElementById('loginEmail');
+      const rememberCheckbox = document.getElementById('rememberMeCheckbox');
+
+      if (rememberedEmail) {
+        emailInput.value = rememberedEmail;
+        rememberCheckbox.checked = true;
+      }
+
+      // Initialize password toggle
+      window.App.setupPasswordToggle('#loginPassword', '#passwordToggleBtn');
+    });
+
+    // Handle Login Submit (Real PHP API)
+    async function handleLoginSubmit(event) {
+      event.preventDefault();
+
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const rememberMe = document.getElementById('rememberMeCheckbox').checked;
+
+      const submitBtn = document.getElementById('loginSubmitBtn');
+      const spinner = document.getElementById('loginBtnSpinner');
+      const arrow = document.getElementById('loginBtnArrow');
+      const label = document.getElementById('loginBtnLabel');
+      const alertBox = document.getElementById('loginAlert');
+
+      // Clear previous alert
+      alertBox.className = 'login-alert';
+      alertBox.style.display = 'none';
+
+      // UI Loading state
+      submitBtn.disabled = true;
+      spinner.style.display = 'block';
+      arrow.style.display = 'none';
+      label.textContent = 'Verifying credentials...';
+
+      const result = await window.Auth.login(email, password, rememberMe);
+
+      if (result.success) {
+        label.textContent = 'Success! Redirecting...';
+        alertBox.className = 'login-alert success';
+        alertBox.innerHTML = '<i class="fas fa-circle-check"></i> Login successful. Loading your workspace...';
+        alertBox.style.display = 'flex';
+
+        setTimeout(() => {
+          window.location.href = result.redirect || (result.user.role === 'supervisor' ? 'pages/supervisor-dashboard.html' : 'pages/intern-dashboard.html');
+        }, 500);
+      } else {
+        submitBtn.disabled = false;
+        spinner.style.display = 'none';
+        arrow.style.display = 'block';
+        label.textContent = 'Sign In to Dashboard';
+
+        alertBox.className = 'login-alert error';
+        alertBox.innerHTML = `<i class="fas fa-triangle-exclamation"></i> ${result.message}`;
+        alertBox.style.display = 'flex';
+      }
+    }
+
+    // Toggle demo drawer
+    function toggleDemoDrawer() {
+      const drawer = document.getElementById('demoAccountsDrawer');
+      const chevron = document.getElementById('demoDrawerChevron');
+      if (drawer.style.display === 'none') {
+        drawer.style.display = 'flex';
+        chevron.style.transform = 'rotate(0deg)';
+      } else {
+        drawer.style.display = 'none';
+        chevron.style.transform = 'rotate(-90deg)';
+      }
+    }
+
+    // Fast autofill demo credentials
+    function fillDemoCredentials(email, password) {
+      document.getElementById('loginEmail').value = email;
+      document.getElementById('loginPassword').value = password;
+      const alertBox = document.getElementById('loginAlert');
+      alertBox.className = 'login-alert success';
+      alertBox.innerHTML = `<i class="fas fa-circle-info"></i> Filled credentials for <strong>${email}</strong>`;
+      alertBox.style.display = 'flex';
+    }
+
+    // Forgot Password Modal Handlers
+    function openForgotPasswordModal() {
+      document.getElementById('forgotStep1').style.display = 'block';
+      document.getElementById('forgotStep2').style.display = 'none';
+      document.getElementById('forgotEmail').value = document.getElementById('loginEmail').value || '';
+      document.getElementById('forgotModalAlert').style.display = 'none';
+      document.getElementById('forgotSubmitBtn').textContent = 'Send Reset Code';
+      window.App.showModal('forgotPasswordModal');
+    }
+
+    let resetTargetEmail = '';
+
+    async function handleForgotSubmit() {
+      const step1 = document.getElementById('forgotStep1');
+      const step2 = document.getElementById('forgotStep2');
+      const alertBox = document.getElementById('forgotModalAlert');
+
+      if (step1.style.display !== 'none') {
+        const email = document.getElementById('forgotEmail').value.trim();
+        const res = await window.Auth.requestPasswordReset(email);
+
+        if (res.success) {
+          resetTargetEmail = res.data.email;
+          alertBox.style.display = 'block';
+          alertBox.style.background = '#ECFDF5';
+          alertBox.style.color = '#065F46';
+          alertBox.style.border = '1px solid #A7F3D0';
+          alertBox.innerHTML = `<strong>Verification Code: ${res.data.reset_code}</strong><br>Code verified. Enter new password.`;
+
+          setTimeout(() => {
+            step1.style.display = 'none';
+            step2.style.display = 'block';
+            document.getElementById('forgotSubmitBtn').textContent = 'Update Password';
+          }, 1200);
+        } else {
+          alertBox.style.display = 'block';
+          alertBox.style.background = '#FEF2F2';
+          alertBox.style.color = '#991B1B';
+          alertBox.style.border = '1px solid #FCA5A5';
+          alertBox.textContent = res.message;
+        }
+      } else {
+        const newPass = document.getElementById('forgotNewPassword').value;
+        const confPass = document.getElementById('forgotConfirmPassword').value;
+
+        if (newPass !== confPass) {
+          window.App.showToast('Passwords do not match.', 'error');
+          return;
+        }
+
+        const res = await window.Auth.resetPassword(resetTargetEmail, newPass);
+        if (res.success) {
+          window.App.hideModal('forgotPasswordModal');
+          window.App.showToast('Password reset successfully! You can now login.', 'success');
+          document.getElementById('loginPassword').value = newPass;
+        } else {
+          window.App.showToast(res.message, 'error');
+        }
+      }
+    }
+  </script>
+</body>
+</html>

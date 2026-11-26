@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notifications — AppDiv InternFlow</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <img src="../assets/images/appdiv-logo.png" alt="AppDiv" class="sidebar-logo-img">
+        <div class="sidebar-brand-text"><span class="sidebar-brand-name">AppDiv</span><span class="sidebar-brand-sub">InternFlow</span></div>
+      </div>
+      <nav class="sidebar-nav" id="notifNav"></nav>
+      <div class="sidebar-footer">
+        <button class="sidebar-btn-logout" onclick="window.Auth.logout()"><i class="fas fa-right-from-bracket"></i><span>Sign Out</span></button>
+      </div>
+    </aside>
+
+    <div class="main-content">
+      <header class="topnav">
+        <div class="topnav-left">
+          <button class="hamburger-btn" onclick="window.App.toggleSidebar()"><i class="fas fa-bars"></i></button>
+          <div class="breadcrumb">
+            <a href="javascript:void(0)" id="dashBreadcrumbLink">Dashboard</a>
+            <span>/</span>
+            <span class="breadcrumb-current">Notification Center</span>
+          </div>
+        </div>
+        <div class="topnav-right">
+          <button class="theme-toggle-btn" onclick="window.App.toggleTheme()"><i class="fas fa-moon"></i></button>
+          <div class="user-menu-wrapper">
+            <button class="user-trigger" id="userTrigger">
+              <div class="avatar avatar-sm" id="userAvatar">--</div>
+              <div class="user-meta"><div class="user-meta-name" id="userName">User</div><div class="user-meta-role" id="userRole">Role</div></div>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div class="page-header">
+        <div class="page-title-group">
+          <h1 class="page-title">Notification Center</h1>
+          <p class="page-subtitle">Stay updated with task deadlines, submissions, approvals, and review feedback.</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-secondary" onclick="markAllNotificationsRead()"><i class="fas fa-check-double"></i> Mark All as Read</button>
+        </div>
+      </div>
+
+      <div class="page-body">
+        <div class="card" style="padding:0; overflow:hidden;">
+          <div id="fullNotificationList">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/tasks.js"></script>
+  <script src="../js/submissions.js"></script>
+  <script src="../js/notifications.js"></script>
+
+  <script>
+    let currentUser = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      currentUser = await window.App.initPage();
+      if (!currentUser) return;
+      window.App.setSidebarActive('notifications');
+
+      renderNav();
+      await renderNotifications();
+    });
+
+    function renderNav() {
+      const nav = document.getElementById('notifNav');
+      const isSupervisor = currentUser.role === 'supervisor';
+      document.getElementById('dashBreadcrumbLink').href = isSupervisor ? 'supervisor-dashboard.html' : 'intern-dashboard.html';
+
+      if (isSupervisor) {
+        nav.innerHTML = `
+          <div class="nav-section-title">Overview</div>
+          <div class="nav-item"><a href="supervisor-dashboard.html" class="nav-link"><i class="fas fa-house nav-icon"></i><span class="nav-label">Dashboard</span></a></div>
+          <div class="nav-item"><a href="interns.html" class="nav-link"><i class="fas fa-users nav-icon"></i><span class="nav-label">Interns</span></a></div>
+          <div class="nav-item"><a href="tasks.html" class="nav-link"><i class="fas fa-list-check nav-icon"></i><span class="nav-label">Task Management</span></a></div>
+          <div class="nav-section-title">Workflow</div>
+          <div class="nav-item"><a href="reviews.html" class="nav-link"><i class="fas fa-magnifying-glass-check nav-icon"></i><span class="nav-label">Review Submissions</span></a></div>
+          <div class="nav-item"><a href="messages.html" class="nav-link"><i class="fas fa-comments nav-icon"></i><span class="nav-label">Discussion</span></a></div>
+          <div class="nav-item"><a href="reports.html" class="nav-link"><i class="fas fa-chart-pie nav-icon"></i><span class="nav-label">Reports & Analytics</span></a></div>
+          <div class="nav-section-title">System</div>
+          <div class="nav-item active"><a href="notifications.html" class="nav-link"><i class="fas fa-bell nav-icon"></i><span class="nav-label">Notifications</span></a></div>
+        `;
+      } else {
+        nav.innerHTML = `
+          <div class="nav-section-title">Internship</div>
+          <div class="nav-item"><a href="intern-dashboard.html" class="nav-link"><i class="fas fa-house nav-icon"></i><span class="nav-label">My Dashboard</span></a></div>
+          <div class="nav-item"><a href="tasks.html" class="nav-link"><i class="fas fa-list-check nav-icon"></i><span class="nav-label">Assigned Tasks</span></a></div>
+          <div class="nav-item"><a href="submissions.html" class="nav-link"><i class="fas fa-upload nav-icon"></i><span class="nav-label">My Submissions</span></a></div>
+          <div class="nav-item"><a href="messages.html" class="nav-link"><i class="fas fa-comments nav-icon"></i><span class="nav-label">Supervisor Chat</span></a></div>
+          <div class="nav-section-title">Account</div>
+          <div class="nav-item active"><a href="notifications.html" class="nav-link"><i class="fas fa-bell nav-icon"></i><span class="nav-label">Notifications</span></a></div>
+        `;
+      }
+    }
+
+    async function renderNotifications() {
+      await window.Notifications.renderList('fullNotificationList');
+    }
+
+    async function markAllNotificationsRead() {
+      const res = await window.Notifications.markAllAsRead();
+      if (res.success) {
+        await renderNotifications();
+        window.App.showToast('All notifications marked as read.', 'info');
+      }
+    }
+  </script>
+</body>
+</html>

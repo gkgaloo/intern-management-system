@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Submission Reviews — AppDiv InternFlow</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <img src="../assets/images/appdiv-logo.png" alt="AppDiv Logo" class="sidebar-logo-img">
+        <div class="sidebar-brand-text">
+          <span class="sidebar-brand-name">AppDiv</span>
+          <span class="sidebar-brand-sub">InternFlow</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-title">Overview</div>
+        <div class="nav-item"><a href="supervisor-dashboard.html" class="nav-link"><i class="fas fa-house nav-icon"></i><span class="nav-label">Dashboard</span></a></div>
+        <div class="nav-item"><a href="interns.html" class="nav-link"><i class="fas fa-users nav-icon"></i><span class="nav-label">Interns</span></a></div>
+        <div class="nav-item"><a href="tasks.html" class="nav-link"><i class="fas fa-list-check nav-icon"></i><span class="nav-label">Task Management</span></a></div>
+        <div class="nav-section-title">Workflow</div>
+        <div class="nav-item active"><a href="reviews.html" class="nav-link"><i class="fas fa-magnifying-glass-check nav-icon"></i><span class="nav-label">Review Submissions</span></a></div>
+        <div class="nav-item"><a href="messages.html" class="nav-link"><i class="fas fa-comments nav-icon"></i><span class="nav-label">Discussion</span></a></div>
+        <div class="nav-item"><a href="reports.html" class="nav-link"><i class="fas fa-chart-pie nav-icon"></i><span class="nav-label">Reports & Analytics</span></a></div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="sidebar-btn-logout" onclick="window.Auth.logout()">
+          <i class="fas fa-right-from-bracket"></i>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <header class="topnav">
+        <div class="topnav-left">
+          <button class="hamburger-btn" onclick="window.App.toggleSidebar()"><i class="fas fa-bars"></i></button>
+          <div class="breadcrumb">
+            <a href="supervisor-dashboard.html">AppDiv</a>
+            <span>/</span>
+            <span class="breadcrumb-current">Submission Reviews</span>
+          </div>
+        </div>
+
+        <div class="topnav-right">
+          <button class="theme-toggle-btn" onclick="window.App.toggleTheme()"><i class="fas fa-moon"></i></button>
+          <button class="notif-trigger-btn" onclick="window.location.href='notifications.html'"><i class="fas fa-bell"></i><span class="notif-dot" id="notifBadge" style="display:none;"></span></button>
+
+          <div class="user-menu-wrapper">
+            <button class="user-trigger" id="userTrigger">
+              <div class="avatar avatar-sm" id="userAvatar">RM</div>
+              <div class="user-meta">
+                <div class="user-meta-name" id="userName">Raju Mesfin</div>
+                <div class="user-meta-role" id="userRole">Supervisor</div>
+              </div>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div class="page-header">
+        <div class="page-title-group">
+          <h1 class="page-title">Submission Review Station</h1>
+          <p class="page-subtitle">Inspect submitted intern files, test code repositories, provide feedback, and approve work.</p>
+        </div>
+      </div>
+
+      <div class="page-body">
+        <div class="review-station-grid">
+          <!-- Left: Submissions Queue -->
+          <div class="review-queue-list">
+            <div class="review-queue-header">
+              <i class="fas fa-inbox" style="color:var(--primary); margin-right:6px;"></i> Submissions Queue (<span id="queueCount">0</span>)
+            </div>
+            <div class="review-queue-items" id="reviewQueueContainer">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+
+          <!-- Right: Active Submission Review View -->
+          <div id="reviewDetailContainer">
+            <div class="card" style="padding:48px 20px; text-align:center; color:var(--text-muted);">
+              <i class="fas fa-file-circle-check" style="font-size:2.5rem; margin-bottom:12px; display:block; color:#94A3B8;"></i>
+              <h3 style="font-weight:700; font-size:1.15rem; color:var(--text-primary); margin-bottom:4px;">No Submission Selected</h3>
+              <p style="font-size:0.875rem;">Select an item from the review queue on the left to begin evaluation.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/tasks.js"></script>
+  <script src="../js/submissions.js"></script>
+  <script src="../js/notifications.js"></script>
+  <script src="../js/supervisor.js"></script>
+
+  <script>
+    let currentUser = null;
+    let activeSubmissionId = null;
+    let cachedSubmissions = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      currentUser = await window.App.initPage('supervisor');
+      if (!currentUser) return;
+      window.App.setSidebarActive('reviews');
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const targetId = urlParams.get('id');
+
+      await renderQueue(targetId ? parseInt(targetId, 10) : null);
+    });
+
+    async function renderQueue(selectId = null) {
+      const container = document.getElementById('reviewQueueContainer');
+      cachedSubmissions = await window.Submissions.getAll();
+
+      document.getElementById('queueCount').textContent = cachedSubmissions.length;
+
+      if (!cachedSubmissions || cachedSubmissions.length === 0) {
+        container.innerHTML = '<p style="padding:24px; font-size:0.85rem; color:var(--text-muted); text-align:center;">No submissions received yet.</p>';
+        document.getElementById('reviewDetailContainer').innerHTML = '<div class="card" style="padding:48px; text-align:center; color:var(--text-muted);">No submission selected for review.</div>';
+        return;
+      }
+
+      if (selectId) {
+        activeSubmissionId = selectId;
+      } else if (!activeSubmissionId && cachedSubmissions.length > 0) {
+        activeSubmissionId = cachedSubmissions[0].id;
+      }
+
+      container.innerHTML = cachedSubmissions.map(sub => {
+        const initials = window.App.getInitials(sub.intern_name || 'I');
+        const isSelected = sub.id === activeSubmissionId;
+
+        return `
+          <div class="review-queue-item ${isSelected ? 'active' : ''}" onclick="selectSubmission(${sub.id})">
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
+              <div class="avatar avatar-xs">${initials}</div>
+              <strong style="font-size:0.875rem; color:var(--text-primary);">${sub.intern_name || 'Intern'}</strong>
+            </div>
+            <div style="font-size:0.825rem; font-weight:600; color:var(--text-secondary); margin-bottom:4px;">
+              ${sub.task_title || 'Task'}
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.75rem;">
+              <span style="color:var(--text-muted);">${window.App.formatRelativeTime(sub.submitted_at)}</span>
+              ${window.Tasks.renderStatusBadge(sub.status)}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (activeSubmissionId) {
+        await renderReviewDetail(activeSubmissionId);
+      }
+    }
+
+    async function selectSubmission(id) {
+      activeSubmissionId = id;
+      await renderQueue(id);
+    }
+
+    async function renderReviewDetail(subId) {
+      const container = document.getElementById('reviewDetailContainer');
+      const data = await window.Submissions.getById(subId);
+
+      if (!data || !data.submission) return;
+
+      const sub = data.submission;
+      const files = data.files || [];
+      const feedback = data.feedback;
+      const initials = window.App.getInitials(sub.intern_name || 'I');
+
+      container.innerHTML = `
+        <div class="card" style="padding:28px;">
+          <!-- Header info -->
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:20px; border-bottom:1px solid var(--border); padding-bottom:16px; flex-wrap:wrap; gap:12px;">
+            <div style="display:flex; align-items:center; gap:14px;">
+              <div class="avatar avatar-lg">${initials}</div>
+              <div>
+                <span style="font-size:0.75rem; font-weight:700; color:var(--primary); text-transform:uppercase;">
+                  Submission #${sub.submission_number} · ${window.App.formatDate(sub.submitted_at)}
+                </span>
+                <h2 style="font-size:1.35rem; font-weight:800; color:var(--text-primary); margin-top:2px;">
+                  ${sub.task_title || 'Task Submission'}
+                </h2>
+                <div style="font-size:0.85rem; color:var(--text-secondary);">
+                  Submitted by <strong>${sub.intern_name || 'Intern'}</strong> (${sub.intern_email || ''})
+                </div>
+              </div>
+            </div>
+            ${window.Tasks.renderStatusBadge(sub.status)}
+          </div>
+
+          <!-- Progress and Notes -->
+          <div style="margin-bottom:22px;">
+            <div style="display:flex; justify-content:space-between; font-size:0.85rem; font-weight:700; margin-bottom:6px;">
+              <span>Intern Reported Progress</span>
+              <span style="color:var(--primary); font-size:1.05rem;">${sub.progress_percentage}% Complete</span>
+            </div>
+            <div class="progress-bar" style="height:10px;">
+              <div class="progress-fill" style="width:${sub.progress_percentage}%;"></div>
+            </div>
+          </div>
+
+          <div style="margin-bottom:22px;">
+            <h4 style="font-size:0.95rem; font-weight:700; color:var(--text-primary); margin-bottom:8px;">
+              <i class="fas fa-file-lines" style="color:var(--primary); margin-right:6px;"></i> Submission Description & Notes
+            </h4>
+            <div style="background:var(--border-light); padding:16px; border-radius:var(--radius); font-size:0.9rem; color:var(--text-primary); line-height:1.6;">
+              ${sub.description}
+            </div>
+          </div>
+
+          <!-- Attached Files and Repository -->
+          <div style="margin-bottom:28px;">
+            <h4 style="font-size:0.95rem; font-weight:700; color:var(--text-primary); margin-bottom:10px;">
+              <i class="fas fa-paperclip" style="color:var(--primary); margin-right:6px;"></i> Deliverable Files & Source Code
+            </h4>
+            <div style="display:flex; flex-wrap:wrap; gap:10px;">
+              ${files.map(f => `
+                <a href="../api/files/download.php?id=${f.id}" class="file-chip" style="text-decoration:none; padding:10px 14px;" target="_blank">
+                  <i class="fas fa-file-arrow-down" style="font-size:1.1rem;"></i>
+                  <div>
+                    <div style="font-weight:700; font-size:0.85rem;">${f.file_name}</div>
+                    <div style="font-size:0.7rem; color:var(--text-muted);">${f.formatted_size} · Download</div>
+                  </div>
+                </a>
+              `).join('')}
+
+              ${sub.github_url ? `
+                <a href="${sub.github_url}" target="_blank" class="file-chip" style="text-decoration:none; padding:10px 14px; background:var(--primary-light); border-color:#C7D2FE; color:var(--primary);">
+                  <i class="fab fa-github" style="font-size:1.3rem;"></i>
+                  <div>
+                    <div style="font-weight:700; font-size:0.85rem;">GitHub Repository</div>
+                    <div style="font-size:0.7rem; color:#4F46E5;">${sub.github_url}</div>
+                  </div>
+                </a>
+              ` : ''}
+            </div>
+          </div>
+
+          <!-- Review Actions Panel -->
+          <div style="background:#F8FAFC; border:1.5px solid var(--border); border-radius:var(--radius-md); padding:22px;">
+            <h3 style="font-size:1.1rem; font-weight:800; color:var(--text-primary); margin-bottom:6px;">
+              <i class="fas fa-gavel" style="color:var(--primary); margin-right:6px;"></i> Supervisor Evaluation & Feedback
+            </h3>
+            <p style="font-size:0.825rem; color:var(--text-secondary); margin-bottom:16px;">
+              Provide structured critique or comments to guide the intern's workflow.
+            </p>
+
+            <div class="form-group">
+              <label class="form-label">Rating (1 to 5 Stars)</label>
+              <select id="reviewRatingSelect" class="form-input" style="max-width:200px; margin-bottom:12px;">
+                <option value="5">⭐⭐⭐⭐⭐ (5 - Exceptional)</option>
+                <option value="4">⭐⭐⭐⭐ (4 - Very Good)</option>
+                <option value="3">⭐⭐⭐ (3 - Satisfactory)</option>
+                <option value="2">⭐⭐ (2 - Needs Improvement)</option>
+                <option value="1">⭐ (1 - Unsatisfactory)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Review Feedback / Revision Instructions *</label>
+              <textarea id="reviewFeedbackText" class="form-textarea" placeholder="e.g. Good progress on the weather API. Please ensure error handlers display friendly cards on mobile before final approval." style="min-height:90px;">${feedback ? feedback.message : ''}</textarea>
+            </div>
+
+            <div style="display:flex; gap:12px; justify-content:flex-end; flex-wrap:wrap;">
+              <button class="btn btn-warning" onclick="handleReviewAction('revision')">
+                <i class="fas fa-rotate-left"></i> Request Revision
+              </button>
+              <button class="btn btn-success" onclick="handleReviewAction('approve')">
+                <i class="fas fa-circle-check"></i> Approve & Complete Task
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function handleReviewAction(action) {
+      const feedback = document.getElementById('reviewFeedbackText').value.trim();
+      const rating = document.getElementById('reviewRatingSelect').value;
+
+      if (action === 'revision' && !feedback) {
+        window.App.showToast('Please provide feedback explaining the revision requirements.', 'error');
+        return;
+      }
+
+      const res = await window.Submissions.review(activeSubmissionId, action, feedback, rating);
+
+      if (res.success) {
+        if (action === 'approve') {
+          window.App.showToast('Task approved successfully! Marked as completed.', 'success');
+        } else {
+          window.App.showToast('Revision requested. Notification sent to intern.', 'warning');
+        }
+        await renderQueue(activeSubmissionId);
+      } else {
+        window.App.showToast(res.message, 'error');
+      }
+    }
+  </script>
+</body>
+</html>

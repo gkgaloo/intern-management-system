@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports & Analytics — AppDiv InternFlow</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <img src="../assets/images/appdiv-logo.png" alt="AppDiv" class="sidebar-logo-img">
+        <div class="sidebar-brand-text"><span class="sidebar-brand-name">AppDiv</span><span class="sidebar-brand-sub">InternFlow</span></div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section-title">Overview</div>
+        <div class="nav-item"><a href="supervisor-dashboard.html" class="nav-link"><i class="fas fa-house nav-icon"></i><span class="nav-label">Dashboard</span></a></div>
+        <div class="nav-item"><a href="interns.html" class="nav-link"><i class="fas fa-users nav-icon"></i><span class="nav-label">Interns</span></a></div>
+        <div class="nav-item"><a href="tasks.html" class="nav-link"><i class="fas fa-list-check nav-icon"></i><span class="nav-label">Task Management</span></a></div>
+        <div class="nav-section-title">Workflow</div>
+        <div class="nav-item"><a href="reviews.html" class="nav-link"><i class="fas fa-magnifying-glass-check nav-icon"></i><span class="nav-label">Review Submissions</span></a></div>
+        <div class="nav-item"><a href="messages.html" class="nav-link"><i class="fas fa-comments nav-icon"></i><span class="nav-label">Discussion</span></a></div>
+        <div class="nav-item active"><a href="reports.html" class="nav-link"><i class="fas fa-chart-pie nav-icon"></i><span class="nav-label">Reports & Analytics</span></a></div>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="sidebar-btn-logout" onclick="window.Auth.logout()"><i class="fas fa-right-from-bracket"></i><span>Sign Out</span></button>
+      </div>
+    </aside>
+
+    <div class="main-content">
+      <header class="topnav">
+        <div class="topnav-left">
+          <button class="hamburger-btn" onclick="window.App.toggleSidebar()"><i class="fas fa-bars"></i></button>
+          <div class="breadcrumb">
+            <a href="supervisor-dashboard.html">AppDiv</a>
+            <span>/</span>
+            <span class="breadcrumb-current">Reports & Analytics</span>
+          </div>
+        </div>
+        <div class="topnav-right">
+          <button class="theme-toggle-btn" onclick="window.App.toggleTheme()"><i class="fas fa-moon"></i></button>
+          <div class="user-menu-wrapper">
+            <button class="user-trigger" id="userTrigger">
+              <div class="avatar avatar-sm" id="userAvatar">RM</div>
+              <div class="user-meta"><div class="user-meta-name" id="userName">Raju Mesfin</div><div class="user-meta-role" id="userRole">Supervisor</div></div>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div class="page-header">
+        <div class="page-title-group">
+          <h1 class="page-title">Executive Internship Performance Report</h1>
+          <p class="page-subtitle">Generated analytics for university evaluation, milestone tracking, and task completion metrics.</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-secondary" onclick="window.print()"><i class="fas fa-print"></i> Print Report</button>
+          <button class="btn btn-primary" onclick="exportReportCSV()"><i class="fas fa-file-export"></i> Export Data</button>
+        </div>
+      </div>
+
+      <div class="page-body">
+        <!-- Performance KPI Grid -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon blue"><i class="fas fa-tasks"></i></div>
+            <div class="stat-info">
+              <div class="stat-value" id="repTotalTasks">0</div>
+              <div class="stat-label">Total Assigned Tasks</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green"><i class="fas fa-chart-line"></i></div>
+            <div class="stat-info">
+              <div class="stat-value" id="repAvgProgress">0%</div>
+              <div class="stat-label">Average Completion</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon purple"><i class="fas fa-file-circle-check"></i></div>
+            <div class="stat-info">
+              <div class="stat-value" id="repTotalSubmissions">0</div>
+              <div class="stat-label">Recorded Submissions</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon yellow"><i class="fas fa-award"></i></div>
+            <div class="stat-info">
+              <div class="stat-value" id="repCompletionRate">0%</div>
+              <div class="stat-label">Approved Tasks Rate</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Performance Summary Table -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-table" style="color:var(--primary);"></i> Intern Milestone Breakdown</h3>
+          </div>
+          <div class="card-body" style="padding:0;">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Intern Name</th>
+                    <th>University</th>
+                    <th>Role Position</th>
+                    <th>Tasks</th>
+                    <th>In Progress</th>
+                    <th>Completed</th>
+                    <th>Overall Progress</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="internReportTableBody">
+                  <!-- Rendered dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Task Distribution Visual Bar -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-chart-simple" style="color:var(--purple);"></i> Task Velocity & Status Spread</h3>
+          </div>
+          <div class="card-body">
+            <div class="bar-chart-container" id="reportStatusBarChart"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/tasks.js"></script>
+  <script src="../js/submissions.js"></script>
+  <script src="../js/supervisor.js"></script>
+
+  <script>
+    let currentUser = null;
+    let reportData = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      currentUser = await window.App.initPage('supervisor');
+      if (!currentUser) return;
+      window.App.setSidebarActive('reports');
+
+      await renderReports();
+    });
+
+    async function renderReports() {
+      const res = await window.App.apiCall('reports/stats.php');
+      if (!res.success || !res.data) return;
+
+      reportData = res.data;
+      const s = res.data.summary;
+      const interns = res.data.intern_breakdown || [];
+
+      document.getElementById('repTotalTasks').textContent = s.total_tasks || 0;
+      document.getElementById('repAvgProgress').textContent = (s.avg_progress || 0) + '%';
+      document.getElementById('repTotalSubmissions').textContent = s.total_submissions || 0;
+      document.getElementById('repCompletionRate').textContent = (s.completion_rate || 0) + '%';
+
+      // Table Breakdown
+      const tbody = document.getElementById('internReportTableBody');
+      tbody.innerHTML = interns.map(intern => {
+        const initials = window.App.getInitials(intern.full_name);
+
+        return `
+          <tr>
+            <td>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <div class="avatar avatar-xs">${initials}</div>
+                <strong>${intern.full_name}</strong>
+              </div>
+            </td>
+            <td>${intern.university || 'N/A'}</td>
+            <td>${intern.internship_position || 'Intern'}</td>
+            <td>${intern.total_tasks || 0}</td>
+            <td><span style="color:#3B82F6; font-weight:700;">${intern.active_tasks || 0}</span></td>
+            <td><span style="color:#10B981; font-weight:700;">${intern.completed_tasks || 0}</span></td>
+            <td style="min-width:130px;">
+              <div class="progress-with-label">
+                <div class="progress-bar" style="flex:1;"><div class="progress-fill" style="width:${intern.overall_progress || 0}%;"></div></div>
+                <span class="progress-label">${intern.overall_progress || 0}%</span>
+              </div>
+            </td>
+            <td><span class="badge ${intern.status === 'active' ? 'badge-active' : 'badge-inactive'}">${intern.status}</span></td>
+          </tr>
+        `;
+      }).join('');
+
+      // Chart
+      const maxVal = Math.max(1, s.total_tasks || 1);
+      const items = [
+        { label: 'Pending', count: s.pending_tasks || 0, color: '#F59E0B' },
+        { label: 'In Progress', count: s.in_progress_tasks || 0, color: '#3B82F6' },
+        { label: 'Under Review', count: s.under_review_tasks || 0, color: '#8B5CF6' },
+        { label: 'Revision Required', count: s.revision_tasks || 0, color: '#EF4444' },
+        { label: 'Completed Tasks', count: s.completed_tasks || 0, color: '#10B981' }
+      ];
+
+      document.getElementById('reportStatusBarChart').innerHTML = items.map(item => {
+        const heightPct = Math.max(10, Math.round((item.count / maxVal) * 100));
+        return `
+          <div class="bar-chart-column">
+            <span class="bar-value">${item.count}</span>
+            <div class="bar-pill" style="height:${heightPct}%; background:${item.color};"></div>
+            <span class="bar-label">${item.label}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function exportReportCSV() {
+      if (!reportData || !reportData.intern_breakdown) return;
+      const interns = reportData.intern_breakdown;
+      let csv = 'Full Name,Email,University,Position,Total Tasks,Active Tasks,Completed Tasks,Overall Progress,Status\n';
+      interns.forEach(i => {
+        csv += `"${i.full_name}","${i.email}","${i.university || ''}","${i.internship_position || ''}",${i.total_tasks || 0},${i.active_tasks || 0},${i.completed_tasks || 0},${i.overall_progress || 0}%,"${i.status}"\n`;
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.setAttribute('href', url);
+      a.setAttribute('download', `AppDiv_Internship_Report_${new Date().toISOString().split('T')[0]}.csv`);
+      a.click();
+      window.App.showToast('Performance data exported as CSV.', 'success');
+    }
+  </script>
+</body>
+</html>

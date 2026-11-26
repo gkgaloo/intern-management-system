@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings — AppDiv InternFlow</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <img src="../assets/images/appdiv-logo.png" alt="AppDiv" class="sidebar-logo-img">
+        <div class="sidebar-brand-text"><span class="sidebar-brand-name">AppDiv</span><span class="sidebar-brand-sub">InternFlow</span></div>
+      </div>
+      <nav class="sidebar-nav" id="settingsNav"></nav>
+      <div class="sidebar-footer">
+        <button class="sidebar-btn-logout" onclick="window.Auth.logout()"><i class="fas fa-right-from-bracket"></i><span>Sign Out</span></button>
+      </div>
+    </aside>
+
+    <div class="main-content">
+      <header class="topnav">
+        <div class="topnav-left">
+          <button class="hamburger-btn" onclick="window.App.toggleSidebar()"><i class="fas fa-bars"></i></button>
+          <div class="breadcrumb">
+            <a href="javascript:void(0)" id="dashBreadcrumbLink">Dashboard</a>
+            <span>/</span>
+            <span class="breadcrumb-current">System Settings</span>
+          </div>
+        </div>
+        <div class="topnav-right">
+          <button class="theme-toggle-btn" onclick="window.App.toggleTheme()"><i class="fas fa-moon"></i></button>
+          <div class="user-menu-wrapper">
+            <button class="user-trigger" id="userTrigger">
+              <div class="avatar avatar-sm" id="userAvatar">--</div>
+              <div class="user-meta"><div class="user-meta-name" id="userName">User</div><div class="user-meta-role" id="userRole">Role</div></div>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div class="page-header">
+        <div class="page-title-group">
+          <h1 class="page-title">Account & System Settings</h1>
+          <p class="page-subtitle">Configure your preferences, update credentials, and manage application settings.</p>
+        </div>
+      </div>
+
+      <div class="page-body" style="max-width:850px;">
+        <!-- Appearance & Theme -->
+        <div class="card" style="padding:24px; margin-bottom:20px;">
+          <h3 class="card-title" style="margin-bottom:12px;"><i class="fas fa-palette" style="color:var(--primary);"></i> Interface Theme</h3>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0;">
+            <div>
+              <div style="font-weight:700; font-size:0.95rem;">Dark Mode</div>
+              <div style="font-size:0.8rem; color:var(--text-muted);">Switch between crisp light theme and eye-friendly dark workspace.</div>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="window.App.toggleTheme()"><i class="fas fa-circle-half-stroke"></i> Toggle Theme</button>
+          </div>
+        </div>
+
+        <!-- Security & Password Card -->
+        <div class="card" style="padding:24px; margin-bottom:20px;">
+          <h3 class="card-title" style="margin-bottom:16px;"><i class="fas fa-lock" style="color:var(--primary);"></i> Update Password</h3>
+          <form onsubmit="handleSettingsPasswordChange(event)">
+            <div class="form-group">
+              <label class="form-label">Current Password</label>
+              <input type="password" id="setCurrPass" class="form-input" placeholder="Enter current password" required>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">New Password</label>
+                <input type="password" id="setNewPass" class="form-input" placeholder="At least 6 characters" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Confirm New Password</label>
+                <input type="password" id="setConfirmPass" class="form-input" placeholder="Re-type new password" required>
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <button type="submit" class="btn btn-primary"><i class="fas fa-key"></i> Update Password</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Notifications Settings Card -->
+        <div class="card" style="padding:24px; margin-bottom:20px;">
+          <h3 class="card-title" style="margin-bottom:16px;"><i class="fas fa-bell" style="color:var(--primary);"></i> Notification Preferences</h3>
+          <div style="display:flex; flex-direction:column; gap:14px; font-size:0.9rem;">
+            <label style="display:flex; align-items:center; gap:10px; cursor:pointer;">
+              <input type="checkbox" checked style="width:18px; height:18px; accent-color:var(--primary);">
+              <span>Email notifications when a task is assigned or reviewed</span>
+            </label>
+            <label style="display:flex; align-items:center; gap:10px; cursor:pointer;">
+              <input type="checkbox" checked style="width:18px; height:18px; accent-color:var(--primary);">
+              <span>Instant in-app alerts on new task discussion comments</span>
+            </label>
+            <label style="display:flex; align-items:center; gap:10px; cursor:pointer;">
+              <input type="checkbox" checked style="width:18px; height:18px; accent-color:var(--primary);">
+              <span>Daily deadline reminder notifications</span>
+            </label>
+          </div>
+          <button class="btn btn-secondary btn-sm" style="margin-top:18px;" onclick="window.App.showToast('Notification preferences saved.', 'success')">Save Preferences</button>
+        </div>
+
+        <!-- Data Reset / Demo Refresh Card -->
+        <div class="card" style="padding:24px; border-color:#FECACA; background:#FEF2F2;">
+          <h3 class="card-title" style="color:#991B1B; margin-bottom:8px;"><i class="fas fa-arrows-rotate"></i> Reset Demo Workspace Data</h3>
+          <p style="font-size:0.85rem; color:#7F1D1D; line-height:1.5; margin-bottom:16px;">
+            Reset all tasks, comments, and submission records back to initial AppDiv defaults. Useful for starting fresh presentations.
+          </p>
+          <button class="btn btn-danger btn-sm" onclick="resetAllDemoData()"><i class="fas fa-trash-arrow-up"></i> Reset All Demo Data</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/tasks.js"></script>
+  <script>
+    let currentUser = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      currentUser = await window.App.initPage();
+      if (!currentUser) return;
+      window.App.setSidebarActive('settings');
+
+      renderNav();
+      document.getElementById('themeToggleCheckbox') ? document.getElementById('themeToggleCheckbox').checked = document.body.classList.contains('dark-mode') : null;
+    });
+
+    function renderNav() {
+      const nav = document.getElementById('settingsNav');
+      const isSupervisor = currentUser.role === 'supervisor';
+      document.getElementById('dashBreadcrumbLink').href = isSupervisor ? 'supervisor-dashboard.html' : 'intern-dashboard.html';
+
+      if (isSupervisor) {
+        nav.innerHTML = `
+          <div class="nav-section-title">Overview</div>
+          <div class="nav-item"><a href="supervisor-dashboard.html" class="nav-link"><i class="fas fa-house nav-icon"></i><span class="nav-label">Dashboard</span></a></div>
+          <div class="nav-item"><a href="interns.html" class="nav-link"><i class="fas fa-users nav-icon"></i><span class="nav-label">Interns</span></a></div>
+          <div class="nav-item"><a href="tasks.html" class="nav-link"><i class="fas fa-list-check nav-icon"></i><span class="nav-label">Task Management</span></a></div>
+          <div class="nav-section-title">Workflow</div>
+          <div class="nav-item"><a href="reviews.html" class="nav-link"><i class="fas fa-magnifying-glass-check nav-icon"></i><span class="nav-label">Review Submissions</span></a></div>
+          <div class="nav-item"><a href="messages.html" class="nav-link"><i class="fas fa-comments nav-icon"></i><span class="nav-label">Discussion</span></a></div>
+          <div class="nav-item"><a href="reports.html" class="nav-link"><i class="fas fa-chart-pie nav-icon"></i><span class="nav-label">Reports & Analytics</span></a></div>
+          <div class="nav-section-title">System</div>
+          <div class="nav-item active"><a href="settings.html" class="nav-link"><i class="fas fa-sliders nav-icon"></i><span class="nav-label">Settings</span></a></div>
+        `;
+      } else {
+        nav.innerHTML = `
+          <div class="nav-section-title">Internship</div>
+          <div class="nav-item"><a href="intern-dashboard.html" class="nav-link"><i class="fas fa-house nav-icon"></i><span class="nav-label">My Dashboard</span></a></div>
+          <div class="nav-item"><a href="tasks.html" class="nav-link"><i class="fas fa-list-check nav-icon"></i><span class="nav-label">Assigned Tasks</span></a></div>
+          <div class="nav-item"><a href="submissions.html" class="nav-link"><i class="fas fa-upload nav-icon"></i><span class="nav-label">My Submissions</span></a></div>
+          <div class="nav-item"><a href="messages.html" class="nav-link"><i class="fas fa-comments nav-icon"></i><span class="nav-label">Supervisor Chat</span></a></div>
+          <div class="nav-section-title">Account</div>
+          <div class="nav-item active"><a href="settings.html" class="nav-link"><i class="fas fa-sliders nav-icon"></i><span class="nav-label">Settings</span></a></div>
+        `;
+      }
+    }
+
+    async function handleSettingsPasswordChange(e) {
+      e.preventDefault();
+      const curr = document.getElementById('setCurrPass').value;
+      const newP = document.getElementById('setNewPass').value;
+      const confP = document.getElementById('setConfirmPass').value;
+
+      if (newP !== confP) {
+        window.App.showToast('New passwords do not match.', 'error');
+        return;
+      }
+
+      const res = await window.Auth.changePassword(curr, newP, confP);
+      if (res.success) {
+        window.App.showToast('Password updated successfully in database!', 'success');
+        document.getElementById('setCurrPass').value = '';
+        document.getElementById('setNewPass').value = '';
+        document.getElementById('setConfirmPass').value = '';
+      } else {
+        window.App.showToast(res.message, 'error');
+      }
+    }
+
+    function resetAllDemoData() {
+      window.App.showConfirm(
+        'Reset Demo Data',
+        'This will restore all default tasks, submissions, and comments. Proceed?',
+        () => {
+          localStorage.removeItem('appdiv_initialized');
+          ['users', 'tasks', 'submissions', 'comments', 'feedback', 'notifications', 'activityLog'].forEach(k => {
+            localStorage.removeItem('appdiv_' + k);
+          });
+          window.App.showToast('Demo data restored to AppDiv factory defaults! Reloading...', 'success');
+          setTimeout(() => window.location.reload(), 800);
+        },
+        null,
+        'danger'
+      );
+    }
+  </script>
+</body>
+</html>

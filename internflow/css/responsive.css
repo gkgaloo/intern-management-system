@@ -1,0 +1,21 @@
+@media (max-width: 1024px) {
+  .sidebar { width: 72px; }
+  .sidebar .logo-text, .sidebar .nav-label { display: none; }
+  .login-left { display: none; }
+  .login-right { width: 100%; }
+  .content-grid.two-col { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 768px) {
+  .hamburger-btn { display: block; }
+  .sidebar { position: fixed; left: -260px; width: 260px; }
+  .sidebar.mobile-open { left: 0; }
+  .sidebar.mobile-open .logo-text, .sidebar.mobile-open .nav-label { display: block; }
+  .task-row { grid-template-columns: 1fr; gap: 8px; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 480px) {
+  .stats-grid { grid-template-columns: 1fr; }
+  .page-header { flex-direction: column; }
+}

@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task Management — AppDiv InternFlow</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <img src="../assets/images/appdiv-logo.png" alt="AppDiv Logo" class="sidebar-logo-img">
+        <div class="sidebar-brand-text">
+          <span class="sidebar-brand-name">AppDiv</span>
+          <span class="sidebar-brand-sub" id="sidebarSubtitle">InternFlow</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" id="dynamicSidebarNav">
+        <!-- Rendered based on user role -->
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="sidebar-btn-logout" onclick="window.App.showConfirm('Sign Out', 'Are you sure you want to end your session?', () => window.Auth.logout(), null, 'danger')">
+          <i class="fas fa-right-from-bracket"></i>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <header class="topnav">
+        <div class="topnav-left">
+          <button class="hamburger-btn" onclick="window.App.toggleSidebar()"><i class="fas fa-bars"></i></button>
+          <div class="breadcrumb">
+            <a href="javascript:void(0)" id="dashBreadcrumbLink">Dashboard</a>
+            <span>/</span>
+            <span class="breadcrumb-current">Task Management</span>
+          </div>
+        </div>
+
+        <div class="topnav-right">
+          <button class="theme-toggle-btn" onclick="window.App.toggleTheme()"><i class="fas fa-moon"></i></button>
+          <button class="notif-trigger-btn" onclick="window.location.href='notifications.html'"><i class="fas fa-bell"></i><span class="notif-dot" id="notifBadge" style="display:none;"></span></button>
+
+          <div class="user-menu-wrapper">
+            <button class="user-trigger" id="userTrigger">
+              <div class="avatar avatar-sm" id="userAvatar">--</div>
+              <div class="user-meta">
+                <div class="user-meta-name" id="userName">User</div>
+                <div class="user-meta-role" id="userRole">Role</div>
+              </div>
+              <i class="fas fa-chevron-down" style="font-size:0.75rem; color:var(--text-muted);"></i>
+            </button>
+            <div class="dropdown-menu" id="userDropdown">
+              <a href="profile.html" class="dropdown-item"><i class="fas fa-user"></i> My Profile</a>
+              <a href="settings.html" class="dropdown-item"><i class="fas fa-gear"></i> Settings</a>
+              <div class="dropdown-divider"></div>
+              <div class="dropdown-item danger" onclick="window.Auth.logout()"><i class="fas fa-right-from-bracket"></i> Sign Out</div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="page-header">
+        <div class="page-title-group">
+          <h1 class="page-title">Tasks & Workflows</h1>
+          <p class="page-subtitle">Track project deliverables, monitor progress, and manage task lifecycles.</p>
+        </div>
+        <div class="page-actions" id="taskPageActionButtons">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <div class="page-body">
+        <!-- Filter and View Switcher Card -->
+        <div class="card" style="padding:16px 20px; margin-bottom:24px;">
+          <div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap; justify-content:space-between;">
+            <div style="display:flex; gap:12px; align-items:center; flex:1; min-width:300px;">
+              <div style="position:relative; flex:1;">
+                <i class="fas fa-magnifying-glass" style="position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--text-muted);"></i>
+                <input type="text" id="taskSearchInput" class="form-input" style="padding-left:40px;" placeholder="Search tasks by title, category, or description..." oninput="handleTaskFilterChange()">
+              </div>
+
+              <select id="taskStatusFilter" class="form-select" style="width:160px;" onchange="handleTaskFilterChange()">
+                <option value="all">All Statuses</option>
+                <option value="pending">Pending</option>
+                <option value="in-progress">In Progress</option>
+                <option value="under-review">Under Review</option>
+                <option value="revision-required">Revision Required</option>
+                <option value="completed">Completed</option>
+              </select>
+
+              <select id="taskPriorityFilter" class="form-select" style="width:150px;" onchange="handleTaskFilterChange()">
+                <option value="all">All Priorities</option>
+                <option value="urgent">Urgent</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
+            </div>
+
+            <!-- View Switcher (Table vs Kanban) -->
+            <div style="display:flex; background:var(--border-light); padding:4px; border-radius:var(--radius); border:1px solid var(--border);">
+              <button id="tableViewBtn" class="btn btn-sm btn-primary" onclick="switchTaskView('table')">
+                <i class="fas fa-table-list"></i> Table
+              </button>
+              <button id="kanbanViewBtn" class="btn btn-sm btn-ghost" onclick="switchTaskView('kanban')">
+                <i class="fas fa-table-columns"></i> Kanban
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Table View Container -->
+        <div id="taskTableViewContainer" class="card" style="padding:0; overflow:hidden;">
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Task Name</th>
+                  <th>Assigned To</th>
+                  <th>Priority</th>
+                  <th>Category</th>
+                  <th>Due Date</th>
+                  <th>Status</th>
+                  <th>Progress</th>
+                  <th style="text-align:right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="tasksTableBody">
+                <!-- Rendered dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Kanban View Container -->
+        <div id="taskKanbanViewContainer" class="kanban-board" style="display:none;">
+          <!-- 5 Columns: Pending, In Progress, Under Review, Revision, Completed -->
+          <div class="kanban-column" id="kanbanPending">
+            <div class="kanban-column-header">
+              <span class="kanban-column-title"><i class="fas fa-circle-dot" style="color:#92400E;"></i> Pending</span>
+              <span class="kanban-count-badge" id="countPending">0</span>
+            </div>
+            <div class="kanban-cards-list" id="cardsPending"></div>
+          </div>
+
+          <div class="kanban-column" id="kanbanInProgress">
+            <div class="kanban-column-header">
+              <span class="kanban-column-title"><i class="fas fa-spinner" style="color:#1E40AF;"></i> In Progress</span>
+              <span class="kanban-count-badge" id="countInProgress">0</span>
+            </div>
+            <div class="kanban-cards-list" id="cardsInProgress"></div>
+          </div>
+
+          <div class="kanban-column" id="kanbanUnderReview">
+            <div class="kanban-column-header">
+              <span class="kanban-column-title"><i class="fas fa-magnifying-glass" style="color:#5B21B6;"></i> Under Review</span>
+              <span class="kanban-count-badge" id="countUnderReview">0</span>
+            </div>
+            <div class="kanban-cards-list" id="cardsUnderReview"></div>
+          </div>
+
+          <div class="kanban-column" id="kanbanRevision">
+            <div class="kanban-column-header">
+              <span class="kanban-column-title"><i class="fas fa-rotate-left" style="color:#991B1B;"></i> Revision Req.</span>
+              <span class="kanban-count-badge" id="countRevision">0</span>
+            </div>
+            <div class="kanban-cards-list" id="cardsRevision"></div>
+          </div>
+
+          <div class="kanban-column" id="kanbanCompleted">
+            <div class="kanban-column-header">
+              <span class="kanban-column-title"><i class="fas fa-circle-check" style="color:#065F46;"></i> Completed</span>
+              <span class="kanban-count-badge" id="countCompleted">0</span>
+            </div>
+            <div class="kanban-cards-list" id="cardsCompleted"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Task Modal -->
+  <div class="modal-overlay" id="createTaskModal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 class="modal-title"><i class="fas fa-circle-plus" style="color:var(--primary); margin-right:8px;"></i> Create New Task</h3>
+        <button class="modal-close" data-modal-close><i class="fas fa-xmark"></i></button>
+      </div>
+      <form id="createTaskForm" onsubmit="handleCreateTask(event)">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label">Task Title *</label>
+            <input type="text" id="taskTitle" class="form-input" placeholder="e.g. Implement Authentication Module" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Assign To Intern *</label>
+              <select id="taskAssignee" class="form-select" required></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Category *</label>
+              <select id="taskCategory" class="form-select" required>
+                <option value="Frontend Development">Frontend Development</option>
+                <option value="Backend & Security">Backend & Security</option>
+                <option value="Database Architecture">Database Architecture</option>
+                <option value="UI/UX & Design">UI/UX & Design</option>
+                <option value="Technical Documentation">Technical Documentation</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Priority Level *</label>
+              <select id="taskPriority" class="form-select" required>
+                <option value="urgent">Urgent</option>
+                <option value="high" selected>High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Due Date *</label>
+              <input type="date" id="taskDueDate" class="form-input" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Description & Scope *</label>
+            <textarea id="taskDescription" class="form-textarea" placeholder="Detailed objectives..." required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Instructions / Acceptance Criteria</label>
+            <textarea id="taskInstructions" class="form-textarea" placeholder="1. Set up branch..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-modal-close>Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="fas fa-check"></i> Assign Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/tasks.js"></script>
+  <script src="../js/submissions.js"></script>
+  <script src="../js/notifications.js"></script>
+  <script src="../js/supervisor.js"></script>
+  <script src="../js/intern.js"></script>
+
+  <script>
+    let currentUser = null;
+    let currentView = 'table';
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      currentUser = await window.App.initPage();
+      if (!currentUser) return;
+
+      renderNavigation();
+      await renderTasksView();
+      await populateAssigneeOptions();
+    });
+
+    function renderNavigation() {
+      const nav = document.getElementById('dynamicSidebarNav');
+      const isSupervisor = currentUser.role === 'supervisor';
+      document.getElementById('dashBreadcrumbLink').href = isSupervisor ? 'supervisor-dashboard.html' : 'intern-dashboard.html';
+
+      if (isSupervisor) {
+        nav.innerHTML = `
+          <div class="nav-section-title">Overview</div>
+          <div class="nav-item" data-page="dashboard"><a href="supervisor-dashboard.html" class="nav-link"><i class="fas fa-house nav-icon"></i><span class="nav-label">Dashboard</span></a></div>
+          <div class="nav-item" data-page="interns"><a href="interns.html" class="nav-link"><i class="fas fa-users nav-icon"></i><span class="nav-label">Interns</span></a></div>
+          <div class="nav-item active" data-page="tasks"><a href="tasks.html" class="nav-link"><i class="fas fa-list-check nav-icon"></i><span class="nav-label">Task Management</span></a></div>
+          <div class="nav-section-title">Workflow</div>
+          <div class="nav-item" data-page="reviews"><a href="reviews.html" class="nav-link"><i class="fas fa-magnifying-glass-check nav-icon"></i><span class="nav-label">Review Submissions</span></a></div>
+          <div class="nav-item" data-page="messages"><a href="messages.html" class="nav-link"><i class="fas fa-comments nav-icon"></i><span class="nav-label">Discussion</span></a></div>
+          <div class="nav-item" data-page="reports"><a href="reports.html" class="nav-link"><i class="fas fa-chart-pie nav-icon"></i><span class="nav-label">Reports & Analytics</span></a></div>
+          <div class="nav-section-title">System</div>
+          <div class="nav-item" data-page="notifications"><a href="notifications.html" class="nav-link"><i class="fas fa-bell nav-icon"></i><span class="nav-label">Notifications</span></a></div>
+          <div class="nav-item" data-page="profile"><a href="profile.html" class="nav-link"><i class="fas fa-user-tie nav-icon"></i><span class="nav-label">Profile</span></a></div>
+          <div class="nav-item" data-page="settings"><a href="settings.html" class="nav-link"><i class="fas fa-sliders nav-icon"></i><span class="nav-label">Settings</span></a></div>
+        `;
+        document.getElementById('taskPageActionButtons').innerHTML = `
+          <button class="btn btn-primary" onclick="window.App.showModal('createTaskModal')"><i class="fas fa-plus"></i> + Create Task</button>
+        `;
+      } else {
+        nav.innerHTML = `
+          <div class="nav-section-title">Internship</div>
+          <div class="nav-item" data-page="dashboard"><a href="intern-dashboard.html" class="nav-link"><i class="fas fa-house nav-icon"></i><span class="nav-label">My Dashboard</span></a></div>
+          <div class="nav-item active" data-page="tasks"><a href="tasks.html" class="nav-link"><i class="fas fa-list-check nav-icon"></i><span class="nav-label">Assigned Tasks</span></a></div>
+          <div class="nav-item" data-page="submissions"><a href="submissions.html" class="nav-link"><i class="fas fa-upload nav-icon"></i><span class="nav-label">My Submissions</span></a></div>
+          <div class="nav-item" data-page="messages"><a href="messages.html" class="nav-link"><i class="fas fa-comments nav-icon"></i><span class="nav-label">Supervisor Chat</span></a></div>
+          <div class="nav-section-title">Account</div>
+          <div class="nav-item" data-page="notifications"><a href="notifications.html" class="nav-link"><i class="fas fa-bell nav-icon"></i><span class="nav-label">Notifications</span></a></div>
+          <div class="nav-item" data-page="profile"><a href="profile.html" class="nav-link"><i class="fas fa-user-graduate nav-icon"></i><span class="nav-label">My Profile</span></a></div>
+          <div class="nav-item" data-page="settings"><a href="settings.html" class="nav-link"><i class="fas fa-sliders nav-icon"></i><span class="nav-label">Settings</span></a></div>
+        `;
+      }
+    }
+
+    async function getFilteredTasks() {
+      const q = (document.getElementById('taskSearchInput').value || '').trim();
+      const status = document.getElementById('taskStatusFilter').value;
+      const priority = document.getElementById('taskPriorityFilter').value;
+
+      // Check URL params for intern_id
+      const urlParams = new URLSearchParams(window.location.search);
+      const internId = urlParams.get('intern_id');
+
+      const tasks = await window.Tasks.getAll({
+        search: q,
+        status: status,
+        priority: priority,
+        intern_id: internId
+      });
+
+      return tasks;
+    }
+
+    async function renderTasksView() {
+      const tasks = await getFilteredTasks();
+
+      if (currentView === 'table') {
+        document.getElementById('taskTableViewContainer').style.display = 'block';
+        document.getElementById('taskKanbanViewContainer').style.display = 'none';
+        renderTableView(tasks);
+      } else {
+        document.getElementById('taskTableViewContainer').style.display = 'none';
+        document.getElementById('taskKanbanViewContainer').style.display = 'grid';
+        renderKanbanView(tasks);
+      }
+    }
+
+    function renderTableView(tasks) {
+      const tbody = document.getElementById('tasksTableBody');
+      if (tasks.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:36px; color:var(--text-muted);">No tasks match your criteria.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = tasks.map(task => {
+        const initials = window.App.getInitials(task.intern_name || 'N/A');
+
+        return `
+          <tr style="cursor:pointer;" onclick="window.location.href='task-detail.html?id=${task.id}'">
+            <td>
+              <div style="font-weight:700; color:var(--text-primary);">${task.title}</div>
+              <div style="font-size:0.75rem; color:var(--text-muted);">${task.description.substring(0, 50)}...</div>
+            </td>
+            <td>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <div class="avatar avatar-xs">${initials}</div>
+                <span style="font-size:0.85rem; font-weight:600;">${task.intern_name || 'N/A'}</span>
+              </div>
+            </td>
+            <td>${window.Tasks.renderPriorityBadge(task.priority)}</td>
+            <td><span style="font-size:0.8rem; font-weight:500;">${task.category}</span></td>
+            <td><span style="font-size:0.8rem;">${window.App.formatDate(task.due_date)}</span></td>
+            <td>${window.Tasks.renderStatusBadge(task.status)}</td>
+            <td style="min-width:110px;">
+              <div class="progress-with-label">
+                <div class="progress-bar" style="flex:1;"><div class="progress-fill" style="width:${task.progress}%;"></div></div>
+                <span class="progress-label">${task.progress}%</span>
+              </div>
+            </td>
+            <td style="text-align:right;" onclick="event.stopPropagation();">
+              ${currentUser.role === 'intern' && task.status !== 'completed' ? `
+                <button class="btn btn-primary btn-sm" onclick="window.location.href='submissions.html?task_id=${task.id}'" title="Submit Deliverables for this task" style="padding:4px 10px; font-size:0.75rem;">
+                  <i class="fas fa-upload"></i> Submit
+                </button>
+              ` : ''}
+              <button class="btn btn-ghost btn-sm" onclick="window.location.href='task-detail.html?id=${task.id}'" title="Open Task"><i class="fas fa-eye"></i></button>
+              ${currentUser.role === 'supervisor' ? `<button class="btn btn-ghost btn-sm" onclick="deleteTaskConfirm(${task.id}, '${task.title}')" title="Delete Task" style="color:var(--danger);"><i class="fas fa-trash"></i></button>` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderKanbanView(tasks) {
+      const cols = {
+        'pending': document.getElementById('cardsPending'),
+        'in_progress': document.getElementById('cardsInProgress'),
+        'in-progress': document.getElementById('cardsInProgress'),
+        'under_review': document.getElementById('cardsUnderReview'),
+        'under-review': document.getElementById('cardsUnderReview'),
+        'revision_required': document.getElementById('cardsRevision'),
+        'revision-required': document.getElementById('cardsRevision'),
+        'completed': document.getElementById('cardsCompleted')
+      };
+
+      document.getElementById('cardsPending').innerHTML = '';
+      document.getElementById('cardsInProgress').innerHTML = '';
+      document.getElementById('cardsUnderReview').innerHTML = '';
+      document.getElementById('cardsRevision').innerHTML = '';
+      document.getElementById('cardsCompleted').innerHTML = '';
+
+      const counts = { 'pending': 0, 'in_progress': 0, 'under_review': 0, 'revision_required': 0, 'completed': 0 };
+
+      tasks.forEach(task => {
+        const statusKey = task.status.replace('-', '_');
+        const col = cols[statusKey] || cols['pending'];
+        if (counts[statusKey] !== undefined) counts[statusKey]++;
+
+        const initials = window.App.getInitials(task.intern_name || 'I');
+
+        const card = document.createElement('div');
+        card.className = 'kanban-task-card';
+        card.onclick = () => window.location.href = `task-detail.html?id=${task.id}`;
+        card.innerHTML = `
+          <div class="kanban-task-header">
+            ${window.Tasks.renderPriorityBadge(task.priority)}
+            <span style="font-size:0.7rem; color:var(--text-muted);">${task.category}</span>
+          </div>
+          <div class="kanban-task-title">${task.title}</div>
+          <div class="kanban-task-desc">${task.description.substring(0, 75)}...</div>
+          <div class="progress-bar" style="margin-bottom:8px;"><div class="progress-fill" style="width:${task.progress}%;"></div></div>
+          <div class="kanban-task-footer">
+            <div style="display:flex; align-items:center; gap:6px;">
+              <div class="avatar avatar-xs">${initials}</div>
+              <span>${(task.intern_name || 'Intern').split(' ')[0]}</span>
+            </div>
+            <span><i class="fas fa-calendar"></i> ${window.App.formatDate(task.due_date)}</span>
+          </div>
+        `;
+        col.appendChild(card);
+      });
+
+      document.getElementById('countPending').textContent = counts['pending'];
+      document.getElementById('countInProgress').textContent = counts['in_progress'];
+      document.getElementById('countUnderReview').textContent = counts['under_review'];
+      document.getElementById('countRevision').textContent = counts['revision_required'];
+      document.getElementById('countCompleted').textContent = counts['completed'];
+    }
+
+    function switchTaskView(view) {
+      currentView = view;
+      document.getElementById('tableViewBtn').className = view === 'table' ? 'btn btn-sm btn-primary' : 'btn btn-sm btn-ghost';
+      document.getElementById('kanbanViewBtn').className = view === 'kanban' ? 'btn btn-sm btn-primary' : 'btn btn-sm btn-ghost';
+      renderTasksView();
+    }
+
+    function handleTaskFilterChange() {
+      renderTasksView();
+    }
+
+    async function populateAssigneeOptions() {
+      const select = document.getElementById('taskAssignee');
+      if (!select) return;
+      const res = await window.App.apiCall('users/list.php?role=intern&status=active');
+      const interns = res.success ? (res.data.users || []) : [];
+      select.innerHTML = '<option value="">-- Choose Intern --</option>' + interns.map(i => `
+        <option value="${i.id}">${i.full_name} (${i.internship_position || 'Intern'})</option>
+      `).join('');
+    }
+
+    async function handleCreateTask(e) {
+      e.preventDefault();
+      const title = document.getElementById('taskTitle').value.trim();
+      const assignedTo = document.getElementById('taskAssignee').value;
+      const category = document.getElementById('taskCategory').value;
+      const priority = document.getElementById('taskPriority').value;
+      const dueDate = document.getElementById('taskDueDate').value;
+      const description = document.getElementById('taskDescription').value.trim();
+      const instructions = document.getElementById('taskInstructions').value.trim();
+
+      const res = await window.Tasks.create({
+        title,
+        assigned_to: parseInt(assignedTo, 10),
+        category,
+        priority,
+        due_date: dueDate,
+        description,
+        instructions
+      });
+
+      if (res.success) {
+        window.App.hideModal('createTaskModal');
+        document.getElementById('createTaskForm').reset();
+        window.App.showToast(`Task "${title}" created successfully!`, 'success');
+        await renderTasksView();
+      } else {
+        window.App.showToast(res.message, 'error');
+      }
+    }
+
+    function deleteTaskConfirm(id, title) {
+      window.App.showConfirm(
+        'Delete Task',
+        `Are you sure you want to permanently delete "${title}"?`,
+        async () => {
+          const res = await window.Tasks.delete(id);
+          if (res.success) {
+            window.App.showToast('Task deleted successfully.', 'info');
+            await renderTasksView();
+          } else {
+            window.App.showToast(res.message, 'error');
+          }
+        },
+        null,
+        'danger'
+      );
+    }
+  </script>
+</body>
+</html>

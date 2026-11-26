@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Intern Dashboard — AppDiv InternFlow</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Intern Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <img src="../assets/images/appdiv-logo.png" alt="AppDiv" class="sidebar-logo-img">
+        <div class="sidebar-brand-text">
+          <span class="sidebar-brand-name">AppDiv</span>
+          <span class="sidebar-brand-sub">Intern Workspace</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-title">Internship</div>
+        <div class="nav-item active" data-page="dashboard">
+          <a href="intern-dashboard.html" class="nav-link"><i class="fas fa-house nav-icon"></i><span class="nav-label">My Dashboard</span></a>
+        </div>
+        <div class="nav-item" data-page="tasks">
+          <a href="tasks.html" class="nav-link"><i class="fas fa-list-check nav-icon"></i><span class="nav-label">Assigned Tasks</span></a>
+        </div>
+        <div class="nav-item" data-page="submissions">
+          <a href="submissions.html" class="nav-link"><i class="fas fa-upload nav-icon"></i><span class="nav-label">My Submissions</span></a>
+        </div>
+        <div class="nav-item" data-page="messages">
+          <a href="messages.html" class="nav-link"><i class="fas fa-comments nav-icon"></i><span class="nav-label">Supervisor Chat</span></a>
+        </div>
+
+        <div class="nav-section-title">Account</div>
+        <div class="nav-item" data-page="notifications">
+          <a href="notifications.html" class="nav-link"><i class="fas fa-bell nav-icon"></i><span class="nav-label">Notifications</span></a>
+        </div>
+        <div class="nav-item" data-page="profile">
+          <a href="profile.html" class="nav-link"><i class="fas fa-user-graduate nav-icon"></i><span class="nav-label">My Profile</span></a>
+        </div>
+        <div class="nav-item" data-page="settings">
+          <a href="settings.html" class="nav-link"><i class="fas fa-sliders nav-icon"></i><span class="nav-label">Settings</span></a>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="sidebar-btn-logout" onclick="window.App.showConfirm('Sign Out', 'Are you sure you want to log out?', () => window.Auth.logout(), null, 'danger')">
+          <i class="fas fa-right-from-bracket"></i>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <header class="topnav">
+        <div class="topnav-left">
+          <button class="hamburger-btn" onclick="window.App.toggleSidebar()"><i class="fas fa-bars"></i></button>
+          <div class="breadcrumb">
+            <a href="intern-dashboard.html">AppDiv</a>
+            <span>/</span>
+            <span class="breadcrumb-current">Intern Dashboard</span>
+          </div>
+        </div>
+
+        <div class="topnav-right">
+          <button class="theme-toggle-btn" onclick="window.App.toggleTheme()" title="Toggle Theme"><i class="fas fa-moon"></i></button>
+          <button class="notif-trigger-btn" onclick="window.location.href='notifications.html'"><i class="fas fa-bell"></i><span class="notif-dot" id="notifBadge" style="display:none;"></span></button>
+
+          <div class="user-menu-wrapper">
+            <button class="user-trigger" id="userTrigger">
+              <div class="avatar avatar-sm" id="userAvatar">GK</div>
+              <div class="user-meta">
+                <div class="user-meta-name" id="userName">Geleta Korma</div>
+                <div class="user-meta-role" id="userRole">Intern</div>
+              </div>
+              <i class="fas fa-chevron-down" style="font-size:0.75rem; color:var(--text-muted);"></i>
+            </button>
+            <div class="dropdown-menu" id="userDropdown">
+              <a href="profile.html" class="dropdown-item"><i class="fas fa-user"></i> My Profile</a>
+              <a href="settings.html" class="dropdown-item"><i class="fas fa-gear"></i> Settings</a>
+              <div class="dropdown-divider"></div>
+              <div class="dropdown-item danger" onclick="window.Auth.logout()"><i class="fas fa-right-from-bracket"></i> Sign Out</div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="page-header">
+        <div class="page-title-group">
+          <h1 class="page-title" id="internGreeting">Welcome back, Geleta 👋</h1>
+          <p class="page-subtitle">Here is your internship progress and active assignments at AppDiv.</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-github-action" onclick="window.location.href='submissions.html?mode=github'" title="Submit GitHub repository link">
+            <i class="fab fa-github"></i> Submit GitHub Repo
+          </button>
+          <button class="btn btn-screenshot-action" onclick="window.location.href='submissions.html?mode=files'" title="Upload screenshots or project proof">
+            <i class="fas fa-camera"></i> Upload Screenshots
+          </button>
+          <button class="btn btn-primary" onclick="window.location.href='submissions.html?mode=full'">
+            <i class="fas fa-upload"></i> + Submit Deliverable
+          </button>
+        </div>
+      </div>
+
+      <div class="page-body">
+        <!-- Stats Row -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon blue"><i class="fas fa-clipboard-list"></i></div>
+            <div class="stat-info">
+              <div class="stat-value" id="internStatTotal">0</div>
+              <div class="stat-label">Assigned Tasks</div>
+              <div class="stat-desc"><i class="fas fa-check"></i> Total assigned</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon purple"><i class="fas fa-spinner fa-spin"></i></div>
+            <div class="stat-info">
+              <div class="stat-value" id="internStatInProgress">0</div>
+              <div class="stat-label">In Progress</div>
+              <div class="stat-desc" style="color:#8B5CF6;">Actively working</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon yellow"><i class="fas fa-hourglass-half"></i></div>
+            <div class="stat-info">
+              <div class="stat-value" id="internStatReview">0</div>
+              <div class="stat-label">Under Review</div>
+              <div class="stat-desc" style="color:#F59E0B;">Awaiting feedback</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon green"><i class="fas fa-circle-check"></i></div>
+            <div class="stat-info">
+              <div class="stat-value" id="internStatCompleted">0</div>
+              <div class="stat-label">Completed</div>
+              <div class="stat-desc" style="color:#10B981;">Approved tasks</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2 Column Layout -->
+        <div style="display:grid; grid-template-columns:1.8fr 1.2fr; gap:24px;">
+          <!-- Left Column: Active Tasks List -->
+          <div>
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title"><i class="fas fa-tasks" style="color:var(--primary);"></i> My Current Assignments</h3>
+                  <p class="card-subtitle">Click any task to update progress or submit your deliverables</p>
+                </div>
+              </div>
+              <div class="card-body" id="internTaskListContainer" style="padding:16px 20px;">
+                <!-- Rendered dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Overall Progress Gauge & Feedback -->
+          <div>
+            <!-- Overall Progress Gauge Card -->
+            <div class="card" style="text-align:center;">
+              <div class="card-header">
+                <h3 class="card-title" style="margin:0 auto;"><i class="fas fa-gauge-high" style="color:var(--primary);"></i> Overall Internship Completion</h3>
+              </div>
+              <div class="card-body">
+                <div class="circular-gauge-wrapper">
+                  <svg class="circular-gauge-svg" id="internProgressSvg" viewBox="0 0 160 160"></svg>
+                  <div class="circular-gauge-center">
+                    <div class="circular-gauge-percentage" id="internGaugePercent">0%</div>
+                    <div class="circular-gauge-subtext">Completed</div>
+                  </div>
+                </div>
+
+                <div style="margin-top:20px; background:var(--border-light); padding:12px; border-radius:var(--radius); font-size:0.825rem; color:var(--text-secondary); text-align:left;">
+                  <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                    <span>Internship Timeline:</span>
+                    <strong id="internshipDatesText">June 1 - Aug 31, 2026</strong>
+                  </div>
+                  <div style="display:flex; justify-content:space-between;">
+                    <span>Assigned Supervisor:</span>
+                    <strong id="supervisorNameText">Raju Mesfin</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Recent Supervisor Feedback Card -->
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-comment-dots" style="color:#F59E0B;"></i> Supervisor Feedback</h3>
+              </div>
+              <div class="card-body" id="internFeedbackContainer" style="padding:12px 18px;">
+                <!-- Rendered dynamically -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/tasks.js"></script>
+  <script src="../js/submissions.js"></script>
+  <script src="../js/notifications.js"></script>
+  <script src="../js/intern.js"></script>
+
+  <script>
+    let currentUser = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      currentUser = await window.App.initPage('intern');
+      if (!currentUser) return;
+      window.App.setSidebarActive('dashboard');
+
+      await renderInternOverview();
+    });
+
+    async function renderInternOverview() {
+      const data = await window.Intern.getDashboardData();
+      if (!data) return;
+
+      const m = data.metrics;
+      const firstName = (currentUser.full_name || currentUser.name || 'Intern').split(' ')[0];
+
+      document.getElementById('internGreeting').textContent = `Welcome back, ${firstName} 👋`;
+      document.getElementById('internStatTotal').textContent = m.total_tasks || 0;
+      document.getElementById('internStatInProgress').textContent = m.in_progress || 0;
+      document.getElementById('internStatReview').textContent = m.under_review || 0;
+      document.getElementById('internStatCompleted').textContent = m.completed || 0;
+
+      // Render Dynamic Circular Gauge
+      const progressVal = m.overall_progress || 0;
+      document.getElementById('internGaugePercent').textContent = progressVal + '%';
+      window.Intern.renderCircularGauge('internProgressSvg', progressVal);
+
+      // Render Timeline & Supervisor
+      if (data.intern_info) {
+        document.getElementById('internshipDatesText').textContent = `${window.App.formatDate(data.intern_info.start_date)} - ${window.App.formatDate(data.intern_info.end_date)}`;
+      }
+      if (data.supervisor) {
+        document.getElementById('supervisorNameText').textContent = data.supervisor.full_name;
+      }
+
+      // Render Task List
+      await window.Intern.renderTasks('internTaskListContainer');
+
+      // Render Feedback
+      renderRecentFeedback(data.recent_feedback || []);
+    }
+
+    function renderRecentFeedback(feedbacks) {
+      const container = document.getElementById('internFeedbackContainer');
+
+      if (!feedbacks || feedbacks.length === 0) {
+        container.innerHTML = `
+          <div style="text-align:center; padding:20px 10px; color:var(--text-muted); font-size:0.85rem;">
+            <i class="fas fa-comments" style="font-size:1.5rem; margin-bottom:6px; display:block;"></i>
+            No feedback recorded yet.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = feedbacks.slice(0, 3).map(fb => `
+        <div style="background:#FFFBEB; border:1px solid #FDE68A; border-radius:var(--radius); padding:14px; margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span style="font-size:0.75rem; font-weight:700; color:#92400E;">${fb.supervisor_name || 'Supervisor'}</span>
+            <span style="font-size:0.7rem; color:#B45309;">${window.App.formatRelativeTime(fb.created_at)}</span>
+          </div>
+          <div style="font-size:0.8rem; font-weight:700; color:#78350F; margin-bottom:4px;">Task: "${fb.task_title || 'Task'}" (${fb.rating}/5 ⭐)</div>
+          <p style="font-size:0.825rem; color:#78350F; line-height:1.4;">${fb.message}</p>
+        </div>
+      `).join('');
+    }
+  </script>
+</body>
+</html>

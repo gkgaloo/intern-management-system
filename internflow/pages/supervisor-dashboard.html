@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Supervisor Dashboard — AppDiv InternFlow</title>
+  <!-- Google Fonts Inter -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <!-- CSS Stylesheets -->
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <img src="../assets/images/appdiv-logo.png" alt="AppDiv Logo" class="sidebar-logo-img">
+        <div class="sidebar-brand-text">
+          <span class="sidebar-brand-name">AppDiv</span>
+          <span class="sidebar-brand-sub">InternFlow</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-title">Overview</div>
+        <div class="nav-item active" data-page="dashboard">
+          <a href="supervisor-dashboard.html" class="nav-link"><i class="fas fa-house nav-icon"></i><span class="nav-label">Dashboard</span></a>
+        </div>
+        <div class="nav-item" data-page="interns">
+          <a href="interns.html" class="nav-link"><i class="fas fa-users nav-icon"></i><span class="nav-label">Interns</span></a>
+        </div>
+        <div class="nav-item" data-page="tasks">
+          <a href="tasks.html" class="nav-link"><i class="fas fa-list-check nav-icon"></i><span class="nav-label">Task Management</span></a>
+        </div>
+
+        <div class="nav-section-title">Workflow</div>
+        <div class="nav-item" data-page="reviews">
+          <a href="reviews.html" class="nav-link"><i class="fas fa-magnifying-glass-check nav-icon"></i><span class="nav-label">Review Submissions</span></a>
+        </div>
+        <div class="nav-item" data-page="messages">
+          <a href="messages.html" class="nav-link"><i class="fas fa-comments nav-icon"></i><span class="nav-label">Discussion</span></a>
+        </div>
+        <div class="nav-item" data-page="reports">
+          <a href="reports.html" class="nav-link"><i class="fas fa-chart-pie nav-icon"></i><span class="nav-label">Reports & Analytics</span></a>
+        </div>
+
+        <div class="nav-section-title">System</div>
+        <div class="nav-item" data-page="notifications">
+          <a href="notifications.html" class="nav-link"><i class="fas fa-bell nav-icon"></i><span class="nav-label">Notifications</span></a>
+        </div>
+        <div class="nav-item" data-page="profile">
+          <a href="profile.html" class="nav-link"><i class="fas fa-user-tie nav-icon"></i><span class="nav-label">Profile</span></a>
+        </div>
+        <div class="nav-item" data-page="settings">
+          <a href="settings.html" class="nav-link"><i class="fas fa-sliders nav-icon"></i><span class="nav-label">Settings</span></a>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="sidebar-btn-logout" onclick="window.App.showConfirm('Sign Out', 'Are you sure you want to end your current session?', () => window.Auth.logout(), null, 'danger')">
+          <i class="fas fa-right-from-bracket"></i>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-content">
+      <!-- Top Navigation -->
+      <header class="topnav">
+        <div class="topnav-left">
+          <button class="hamburger-btn" onclick="window.App.toggleSidebar()" title="Toggle Sidebar">
+            <i class="fas fa-bars"></i>
+          </button>
+          <div class="breadcrumb">
+            <a href="supervisor-dashboard.html">AppDiv</a>
+            <span>/</span>
+            <span class="breadcrumb-current">Supervisor Dashboard</span>
+          </div>
+        </div>
+
+        <div class="topnav-right">
+          <button class="theme-toggle-btn" onclick="window.App.toggleTheme()" title="Toggle Light/Dark Theme">
+            <i class="fas fa-moon"></i>
+          </button>
+
+          <button class="notif-trigger-btn" onclick="window.location.href='notifications.html'" title="Notifications">
+            <i class="fas fa-bell"></i>
+            <span class="notif-dot" id="notifBadge" style="display:none;"></span>
+          </button>
+
+          <div class="user-menu-wrapper">
+            <button class="user-trigger" id="userTrigger">
+              <div class="avatar avatar-sm" id="userAvatar">RM</div>
+              <div class="user-meta">
+                <div class="user-meta-name" id="userName">Raju Mesfin</div>
+                <div class="user-meta-role" id="userRole">Supervisor</div>
+              </div>
+              <i class="fas fa-chevron-down" style="font-size:0.75rem; color:var(--text-muted);"></i>
+            </button>
+            <div class="dropdown-menu" id="userDropdown">
+              <a href="profile.html" class="dropdown-item"><i class="fas fa-user"></i> My Profile</a>
+              <a href="settings.html" class="dropdown-item"><i class="fas fa-gear"></i> Settings</a>
+              <div class="dropdown-divider"></div>
+              <div class="dropdown-item danger" onclick="window.Auth.logout()"><i class="fas fa-right-from-bracket"></i> Sign Out</div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Page Header -->
+      <div class="page-header">
+        <div class="page-title-group">
+          <h1 class="page-title" id="greetingHeader">Good morning, Raju 👋</h1>
+          <p class="page-subtitle">Here is the latest progress on AppDiv internship workflows and task reviews today.</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-secondary" onclick="window.location.href='reports.html'">
+            <i class="fas fa-chart-line"></i> View Reports
+          </button>
+          <button class="btn btn-primary" onclick="window.App.showModal('createTaskModal')">
+            <i class="fas fa-plus"></i> Assign New Task
+          </button>
+        </div>
+      </div>
+
+      <!-- Page Body -->
+      <div class="page-body">
+        <!-- KPI Stats Grid -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon blue"><i class="fas fa-users"></i></div>
+            <div class="stat-info">
+              <div class="stat-value" id="statTotalInterns">0</div>
+              <div class="stat-label">Total Interns</div>
+              <div class="stat-desc"><i class="fas fa-arrow-trend-up" style="color:#10B981;"></i> Active at AppDiv</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon purple"><i class="fas fa-list-check"></i></div>
+            <div class="stat-info">
+              <div class="stat-value" id="statActiveTasks">0</div>
+              <div class="stat-label">Active Tasks</div>
+              <div class="stat-desc"><i class="fas fa-spinner fa-spin" style="color:#8B5CF6;"></i> In progress</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon yellow"><i class="fas fa-hourglass-half"></i></div>
+            <div class="stat-info">
+              <div class="stat-value" id="statPendingReviews">0</div>
+              <div class="stat-label">Pending Reviews</div>
+              <div class="stat-desc" style="color:#F59E0B;"><i class="fas fa-clock"></i> Requires attention</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon green"><i class="fas fa-circle-check"></i></div>
+            <div class="stat-info">
+              <div class="stat-value" id="statCompletedTasks">0</div>
+              <div class="stat-label">Completed Tasks</div>
+              <div class="stat-desc" style="color:#10B981;"><i class="fas fa-check-double"></i> Verified & approved</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon red">
+              <i class="fas fa-calendar-xmark"></i>
+            </div>
+            <div class="stat-info">
+              <div class="stat-value" id="statOverdueTasks">0</div>
+              <div class="stat-label">Overdue Tasks</div>
+              <div class="stat-desc" style="color:#EF4444;"><i class="fas fa-circle-exclamation"></i> Past due date</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2-Column Dashboard Grid -->
+        <div style="display:grid; grid-template-columns:2.1fr 1fr; gap:24px;">
+          <!-- Left Column: Recent Tasks & Charts -->
+          <div>
+            <!-- Tasks Overview Table Card -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title"><i class="fas fa-list-check" style="color:var(--primary);"></i> Recent Task Assignments</h3>
+                  <p class="card-subtitle">Real-time status of tasks assigned to interns</p>
+                </div>
+                <a href="tasks.html" class="btn btn-ghost btn-sm">View All <i class="fas fa-arrow-right"></i></a>
+              </div>
+              <div class="card-body" style="padding:0;">
+                <div class="table-responsive">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Task Title</th>
+                        <th>Assigned Intern</th>
+                        <th>Priority</th>
+                        <th>Due Date</th>
+                        <th>Status</th>
+                        <th>Progress</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="recentTasksTableBody">
+                      <!-- Rendered by JS -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Task Distribution Chart -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title"><i class="fas fa-chart-column" style="color:var(--purple);"></i> Task Status Overview</h3>
+                  <p class="card-subtitle">Distribution across all internship workflow stages</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="bar-chart-container" id="taskStatusBarChart">
+                  <!-- Rendered dynamically -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Pending Reviews & Recent Activity -->
+          <div>
+            <!-- Pending Reviews Card -->
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-magnifying-glass" style="color:#F59E0B;"></i> Submissions Queue</h3>
+                <a href="reviews.html" class="btn btn-ghost btn-sm">Review All</a>
+              </div>
+              <div class="card-body" style="padding:12px 18px;" id="pendingReviewsContainer">
+                <!-- Rendered dynamically -->
+              </div>
+            </div>
+
+            <!-- Live Activity Stream Card -->
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-bolt" style="color:var(--primary);"></i> Recent Activity</h3>
+              </div>
+              <div class="card-body" style="padding:14px 20px;" id="dashboardActivityFeed">
+                <!-- Rendered dynamically -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Task Modal -->
+  <div class="modal-overlay" id="createTaskModal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 class="modal-title"><i class="fas fa-circle-plus" style="color:var(--primary); margin-right:8px;"></i> Create & Assign Task</h3>
+        <button class="modal-close" data-modal-close><i class="fas fa-xmark"></i></button>
+      </div>
+      <form id="createTaskForm" onsubmit="handleCreateTaskSubmit(event)">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label">Task Title *</label>
+            <input type="text" id="newTaskTitle" class="form-input" placeholder="e.g. Build Weather Application" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Assign To Intern *</label>
+              <select id="newTaskAssignee" class="form-select" required>
+                <!-- Populated by JS -->
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Category *</label>
+              <select id="newTaskCategory" class="form-select" required>
+                <option value="Frontend Development">Frontend Development</option>
+                <option value="Backend & Security">Backend & Security</option>
+                <option value="Database Architecture">Database Architecture</option>
+                <option value="UI/UX & Design">UI/UX & Design</option>
+                <option value="Technical Documentation">Technical Documentation</option>
+                <option value="Testing & QA">Testing & QA</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Priority Level *</label>
+              <select id="newTaskPriority" class="form-select" required>
+                <option value="urgent">Urgent</option>
+                <option value="high" selected>High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Due Date *</label>
+              <input type="date" id="newTaskDueDate" class="form-input" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Description & Objectives *</label>
+            <textarea id="newTaskDesc" class="form-textarea" placeholder="Detail the task goals, technical scope, and expected deliverables..." required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Step-by-step Instructions</label>
+            <textarea id="newTaskInstructions" class="form-textarea" style="min-height:80px;" placeholder="1. Set up project repository&#10;2. Implement required modules&#10;3. Submit preview for review"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-modal-close>Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="fas fa-check"></i> Assign Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- JavaScript Modules -->
+  <script src="../js/data.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/tasks.js"></script>
+  <script src="../js/submissions.js"></script>
+  <script src="../js/notifications.js"></script>
+  <script src="../js/supervisor.js"></script>
+
+  <script>
+    let currentUser = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      currentUser = await window.App.initPage('supervisor');
+      if (!currentUser) return;
+      window.App.setSidebarActive('dashboard');
+
+      renderGreeting();
+      await loadDashboardData();
+      await populateInternSelectOptions();
+    });
+
+    function renderGreeting() {
+      const hour = new Date().getHours();
+      const timeOfDay = hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening';
+      const name = currentUser ? (currentUser.full_name || currentUser.name).split(' ')[0] : 'Supervisor';
+      document.getElementById('greetingHeader').textContent = `Good ${timeOfDay}, ${name} 👋`;
+    }
+
+    async function loadDashboardData() {
+      const data = await window.Supervisor.getDashboardData();
+      if (!data) return;
+
+      const m = data.metrics;
+      document.getElementById('statTotalInterns').textContent = m.total_interns || 0;
+      document.getElementById('statActiveTasks').textContent = m.active_tasks || 0;
+      document.getElementById('statPendingReviews').textContent = m.pending_reviews || 0;
+      document.getElementById('statCompletedTasks').textContent = m.completed_tasks || 0;
+      document.getElementById('statOverdueTasks').textContent = m.overdue_tasks || 0;
+
+      renderRecentTasks(data.recent_tasks || []);
+      renderPendingReviews(data.pending_reviews || []);
+      renderTaskStatusBarChart(m);
+      renderActivityFeed(data.recent_activity || []);
+    }
+
+    function renderRecentTasks(tasks) {
+      const tableBody = document.getElementById('recentTasksTableBody');
+
+      if (!tasks || tasks.length === 0) {
+        tableBody.innerHTML = `
+          <tr>
+            <td colspan="7" style="text-align:center; padding:32px; color:var(--text-muted);">
+              No tasks assigned yet. Click "Assign New Task" to create one.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tableBody.innerHTML = tasks.map(task => {
+        const initials = window.App.getInitials(task.intern_name || 'Intern');
+
+        return `
+          <tr>
+            <td>
+              <div style="font-weight:700; color:var(--text-primary);">${task.title}</div>
+              <div style="font-size:0.75rem; color:var(--text-muted);">${task.category}</div>
+            </td>
+            <td>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <div class="avatar avatar-xs">${initials}</div>
+                <span style="font-weight:600; font-size:0.85rem;">${task.intern_name || 'N/A'}</span>
+              </div>
+            </td>
+            <td>${window.Tasks.renderPriorityBadge(task.priority)}</td>
+            <td><span style="font-size:0.825rem; font-weight:500;">${window.App.formatDate(task.due_date)}</span></td>
+            <td>${window.Tasks.renderStatusBadge(task.status)}</td>
+            <td style="min-width:120px;">
+              <div class="progress-with-label">
+                <div class="progress-bar" style="flex:1;"><div class="progress-fill" style="width:${task.progress}%;"></div></div>
+                <span class="progress-label">${task.progress}%</span>
+              </div>
+            </td>
+            <td>
+              <button class="btn btn-ghost btn-sm" onclick="window.location.href='task-detail.html?id=${task.id}'" title="Open Task">
+                <i class="fas fa-arrow-up-right-from-square"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderPendingReviews(pending) {
+      const container = document.getElementById('pendingReviewsContainer');
+
+      if (!pending || pending.length === 0) {
+        container.innerHTML = `
+          <div style="text-align:center; padding:32px 10px;">
+            <i class="fas fa-circle-check" style="font-size:2rem; color:#10B981; margin-bottom:8px;"></i>
+            <div style="font-size:0.9rem; font-weight:700;">All caught up!</div>
+            <div style="font-size:0.78rem; color:var(--text-muted);">No submissions awaiting review right now.</div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = pending.map(sub => {
+        const initials = window.App.getInitials(sub.intern_name || 'I');
+
+        return `
+          <div style="display:flex; align-items:center; justify-content:space-between; padding:12px 0; border-bottom:1px solid var(--border-light);">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div class="avatar avatar-sm">${initials}</div>
+              <div>
+                <div style="font-size:0.875rem; font-weight:700; color:var(--text-primary);">${sub.task_title || 'Task'}</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">${sub.intern_name || 'Intern'} · ${sub.progress_percentage}% progress</div>
+              </div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="window.location.href='reviews.html?id=${sub.id}'">Review</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTaskStatusBarChart(m) {
+      const container = document.getElementById('taskStatusBarChart');
+      const maxVal = Math.max(1, m.total_tasks || 1);
+
+      const items = [
+        { label: 'Pending', count: m.pending_tasks || 0, color: '#F59E0B' },
+        { label: 'In Progress', count: m.in_progress_tasks || 0, color: '#3B82F6' },
+        { label: 'Under Review', count: m.pending_reviews || 0, color: '#8B5CF6' },
+        { label: 'Revision', count: m.revision_tasks || 0, color: '#EF4444' },
+        { label: 'Completed', count: m.completed_tasks || 0, color: '#10B981' }
+      ];
+
+      container.innerHTML = items.map(item => {
+        const heightPct = Math.max(8, Math.round((item.count / maxVal) * 100));
+        return `
+          <div class="bar-chart-column">
+            <span class="bar-value">${item.count}</span>
+            <div class="bar-pill" style="height:${heightPct}%; background:${item.color};"></div>
+            <span class="bar-label">${item.label}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderActivityFeed(activities) {
+      const container = document.getElementById('dashboardActivityFeed');
+      if (!container) return;
+
+      if (!activities || activities.length === 0) {
+        container.innerHTML = '<div style="text-align:center; padding:20px; color:var(--text-muted);">No activity recorded yet.</div>';
+        return;
+      }
+
+      container.innerHTML = activities.map(act => `
+        <div style="display:flex; align-items:flex-start; gap:12px; padding:10px 0; border-bottom:1px solid var(--border-light);">
+          <div style="width:8px; height:8px; border-radius:50%; background:var(--primary); margin-top:6px; flex-shrink:0;"></div>
+          <div style="flex:1;">
+            <div style="font-size:0.85rem; color:var(--text-primary);">${act.description}</div>
+            <div style="font-size:0.725rem; color:var(--text-muted); margin-top:2px;">${window.App.formatRelativeTime(act.created_at)}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function populateInternSelectOptions() {
+      const select = document.getElementById('newTaskAssignee');
+      const res = await window.App.apiCall('users/list.php?role=intern&status=active');
+      const interns = res.success ? (res.data.users || []) : [];
+
+      select.innerHTML = '<option value="">-- Choose Intern --</option>' + interns.map(i => `
+        <option value="${i.id}">${i.full_name} (${i.internship_position || 'Intern'})</option>
+      `).join('');
+    }
+
+    async function handleCreateTaskSubmit(e) {
+      e.preventDefault();
+
+      const title = document.getElementById('newTaskTitle').value.trim();
+      const assignedTo = document.getElementById('newTaskAssignee').value;
+      const category = document.getElementById('newTaskCategory').value;
+      const priority = document.getElementById('newTaskPriority').value;
+      const dueDate = document.getElementById('newTaskDueDate').value;
+      const desc = document.getElementById('newTaskDesc').value.trim();
+      const instructions = document.getElementById('newTaskInstructions').value.trim();
+
+      const res = await window.Tasks.create({
+        title,
+        assigned_to: parseInt(assignedTo, 10),
+        category,
+        priority,
+        due_date: dueDate,
+        description: desc,
+        instructions
+      });
+
+      if (res.success) {
+        window.App.hideModal('createTaskModal');
+        document.getElementById('createTaskForm').reset();
+        window.App.showToast(`Task "${title}" assigned successfully!`, 'success');
+        await loadDashboardData();
+      } else {
+        window.App.showToast(res.message, 'error');
+      }
+    }
+  </script>
+</body>
+</html>

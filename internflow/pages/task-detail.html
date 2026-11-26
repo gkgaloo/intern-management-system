@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task Details — AppDiv InternFlow</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <img src="../assets/images/appdiv-logo.png" alt="AppDiv Logo" class="sidebar-logo-img">
+        <div class="sidebar-brand-text">
+          <span class="sidebar-brand-name">AppDiv</span>
+          <span class="sidebar-brand-sub">InternFlow</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" id="taskDetailNav">
+        <!-- Rendered based on role -->
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="sidebar-btn-logout" onclick="window.Auth.logout()">
+          <i class="fas fa-right-from-bracket"></i>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <header class="topnav">
+        <div class="topnav-left">
+          <button class="hamburger-btn" onclick="window.App.toggleSidebar()"><i class="fas fa-bars"></i></button>
+          <div class="breadcrumb">
+            <a href="tasks.html"><i class="fas fa-arrow-left"></i> Tasks</a>
+            <span>/</span>
+            <span class="breadcrumb-current" id="taskBreadcrumbTitle">Task Detail</span>
+          </div>
+        </div>
+
+        <div class="topnav-right">
+          <button class="theme-toggle-btn" onclick="window.App.toggleTheme()" title="Toggle Theme"><i class="fas fa-moon"></i></button>
+          <button class="notif-trigger-btn" onclick="window.location.href='notifications.html'"><i class="fas fa-bell"></i><span class="notif-dot" id="notifBadge" style="display:none;"></span></button>
+
+          <div class="user-menu-wrapper">
+            <button class="user-trigger" id="userTrigger">
+              <div class="avatar avatar-sm" id="userAvatar">--</div>
+              <div class="user-meta">
+                <div class="user-meta-name" id="userName">User</div>
+                <div class="user-meta-role" id="userRole">Role</div>
+              </div>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div class="page-header">
+        <div class="page-title-group">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
+            <span id="taskPriorityBadge"></span>
+            <span id="taskStatusBadge"></span>
+            <span style="font-size:0.8rem; font-weight:600; color:var(--text-muted);" id="taskCategoryText">Category</span>
+          </div>
+          <h1 class="page-title" id="taskTitleHeader">Loading Task...</h1>
+        </div>
+        <div class="page-actions" id="taskDetailActions">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <div class="page-body">
+        <div class="task-detail-grid">
+          <!-- Left Column: Details, Progress Update, Submissions, Discussion -->
+          <div>
+            <!-- Overview Card -->
+            <div class="detail-section">
+              <h3 class="detail-title"><i class="fas fa-circle-info" style="color:var(--primary);"></i> Description & Scope</h3>
+              <p style="font-size:0.9rem; color:var(--text-primary); line-height:1.6; margin-bottom:20px;" id="taskDescriptionText"></p>
+
+              <h4 style="font-size:0.95rem; font-weight:700; color:var(--text-primary); margin-bottom:10px;">
+                <i class="fas fa-bullseye" style="color:#10B981; margin-right:6px;"></i> Expected Outcome
+              </h4>
+              <p style="font-size:0.875rem; color:var(--text-secondary); line-height:1.5; margin-bottom:20px;" id="taskOutcomeText"></p>
+
+              <h4 style="font-size:0.95rem; font-weight:700; color:var(--text-primary); margin-bottom:12px;">
+                <i class="fas fa-list-ol" style="color:var(--primary); margin-right:6px;"></i> Step-by-Step Instructions
+              </h4>
+              <div id="taskInstructionsList">
+                <!-- Rendered dynamically -->
+              </div>
+            </div>
+
+            <!-- Intern Progress Slider & Submission Form -->
+            <div class="detail-section" id="internWorkArea">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+                <h3 class="detail-title" style="margin:0;"><i class="fas fa-cloud-arrow-up" style="color:var(--primary);"></i> Submit Progress & Deliverables</h3>
+                <div style="display:flex; gap:8px;">
+                  <button type="button" class="btn btn-github-action btn-sm" onclick="focusSubmitSection('github')" title="Submit GitHub repository link">
+                    <i class="fab fa-github"></i> GitHub Link
+                  </button>
+                  <button type="button" class="btn btn-screenshot-action btn-sm" onclick="focusSubmitSection('files')" title="Attach screenshots or files">
+                    <i class="fas fa-camera"></i> Screenshots / Files
+                  </button>
+                </div>
+              </div>
+              
+              <!-- Progress Slider -->
+              <div style="background:var(--border-light); padding:18px; border-radius:var(--radius); margin-bottom:20px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                  <label class="form-label" style="margin:0; font-weight:700;">Task Completion Progress:</label>
+                  <span style="font-size:1.15rem; font-weight:800; color:var(--primary);" id="sliderValueText">0%</span>
+                </div>
+                <input type="range" id="progressSlider" min="0" max="100" value="0" class="w-full" style="accent-color:var(--primary);" oninput="document.getElementById('sliderValueText').textContent = this.value + '%'">
+              </div>
+
+              <!-- Deliverables Form -->
+              <form id="submitWorkForm" onsubmit="handleSubmitWork(event)">
+                <!-- GitHub Repo Field -->
+                <div class="form-group" id="taskDetailGithubGroup">
+                  <label class="form-label">
+                    <i class="fab fa-github" style="color:#24292F; margin-right:4px;"></i> GitHub Repository URL
+                    <span id="taskGithubValidationStatus" style="font-size:0.75rem; margin-left:8px;"></span>
+                  </label>
+                  <div class="input-wrapper" style="position:relative;">
+                    <i class="fab fa-github" style="position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--text-muted); font-size:1.1rem;"></i>
+                    <input type="url" id="submitGithubUrl" class="form-input" style="padding-left:42px;" placeholder="https://github.com/username/project-repo" oninput="validateTaskGithubInput(this)">
+                  </div>
+                  <div class="form-help">Link to public or organization repository with your code commits.</div>
+                </div>
+
+                <!-- Real File Input -->
+                <div class="form-group" id="taskDetailFilesGroup">
+                  <label class="form-label">
+                    <i class="fas fa-camera" style="color:var(--success); margin-right:4px;"></i> Screenshots & Project Files
+                  </label>
+                  <input type="file" id="realTaskFileInput" multiple accept=".png,.jpg,.jpeg,.gif,.webp,.pdf,.zip,.rar,.sql,.doc,.docx,.txt" style="display:none;" onchange="handleRealFileSelect(this)">
+                  
+                  <!-- Dropzone -->
+                  <div class="dropzone-box" onclick="document.getElementById('realTaskFileInput').click()" ondragover="event.preventDefault(); this.style.borderColor='var(--primary)';" ondragleave="this.style.borderColor='var(--border)';" ondrop="handleTaskDropFiles(event)">
+                    <i class="fas fa-cloud-arrow-up dropzone-icon"></i>
+                    <div style="font-weight:700; font-size:0.95rem; color:var(--text-primary);">Click or drag & drop screenshots and deliverables</div>
+                    <div style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;">Supported: PNG, JPG, PDF, ZIP, SQL, DOCX (Max 10MB per file)</div>
+                  </div>
+
+                  <!-- Selected Files Thumbnail List -->
+                  <div class="upload-thumb-grid" id="attachedFilesList"></div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label"><i class="fas fa-pen-to-square" style="color:var(--primary); margin-right:4px;"></i> Submission Notes & Description *</label>
+                  <textarea id="submitDescription" class="form-textarea" placeholder="Detail what you implemented, changes made, test results, or questions for supervisor..." required style="min-height:90px;"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg w-full" id="taskSubmitBtn">
+                  <i class="fas fa-paper-plane"></i> Submit Deliverables for Review
+                </button>
+              </form>
+            </div>
+
+            <!-- Discussion & Comment Thread -->
+            <div class="detail-section">
+              <h3 class="detail-title"><i class="fas fa-comments" style="color:var(--primary);"></i> Task Discussion</h3>
+              
+              <div class="discussion-container" id="taskCommentsContainer">
+                <!-- Rendered dynamically -->
+              </div>
+
+              <div style="display:flex; gap:10px; margin-top:16px;">
+                <input type="text" id="newCommentInput" class="form-input" placeholder="Type a message or question..." onkeydown="if(event.key==='Enter') handleSendComment()">
+                <button class="btn btn-primary" onclick="handleSendComment()"><i class="fas fa-paper-plane"></i> Send</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Meta Info, Workflow Timeline, Submissions History -->
+          <div>
+            <!-- Meta Details Card -->
+            <div class="card" style="padding:22px; margin-bottom:20px;">
+              <h4 style="font-weight:700; font-size:0.95rem; margin-bottom:16px; border-bottom:1px solid var(--border); padding-bottom:10px;">
+                Assignment Information
+              </h4>
+
+              <div style="display:flex; flex-direction:column; gap:12px; font-size:0.85rem;">
+                <div style="display:flex; justify-content:space-between;">
+                  <span style="color:var(--text-muted);">Assigned Intern:</span>
+                  <strong id="taskAssignedToName">--</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between;">
+                  <span style="color:var(--text-muted);">Assigned By:</span>
+                  <strong id="taskAssignedByName">--</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between;">
+                  <span style="color:var(--text-muted);">Start Date:</span>
+                  <strong id="taskStartDateText">--</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between;">
+                  <span style="color:var(--text-muted);">Due Date:</span>
+                  <strong id="taskDueDateText">--</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between;">
+                  <span style="color:var(--text-muted);">Current Progress:</span>
+                  <strong style="color:var(--primary);" id="taskProgressText">0%</strong>
+                </div>
+              </div>
+
+              <!-- Supervisor Direct Controls -->
+              <div id="supervisorQuickActions" style="margin-top:20px; border-top:1px solid var(--border); padding-top:16px; display:none;">
+                <h5 style="font-size:0.8rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:10px;">Supervisor Actions</h5>
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                  <button class="btn btn-success btn-sm w-full" onclick="supervisorApproveTask()"><i class="fas fa-check"></i> Mark Task Completed</button>
+                  <button class="btn btn-warning btn-sm w-full" onclick="supervisorRequestRevision()"><i class="fas fa-rotate-left"></i> Request Revision</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Submission History Card -->
+            <div class="card" style="padding:22px;">
+              <h4 style="font-weight:700; font-size:0.95rem; margin-bottom:16px; border-bottom:1px solid var(--border); padding-bottom:10px;">
+                <i class="fas fa-clock-rotate-left" style="color:var(--primary); margin-right:6px;"></i> Submissions History
+              </h4>
+              <div id="taskSubmissionsList" style="display:flex; flex-direction:column; gap:12px;">
+                <!-- Rendered dynamically -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Image / Screenshot Lightbox Modal -->
+  <div class="lightbox-modal" id="screenshotLightbox" onclick="if(event.target===this) closeLightbox();">
+    <div class="lightbox-content">
+      <div class="lightbox-header">
+        <div class="lightbox-title" id="lightboxTitle">Screenshot Preview</div>
+        <div class="lightbox-actions">
+          <a href="#" id="lightboxDownloadBtn" target="_blank" class="lightbox-btn" download><i class="fas fa-download"></i> Download</a>
+          <button type="button" class="lightbox-close-btn" onclick="closeLightbox()"><i class="fas fa-xmark"></i></button>
+        </div>
+      </div>
+      <img id="lightboxImage" src="" alt="Deliverable Screenshot Preview">
+    </div>
+  </div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/tasks.js"></script>
+  <script src="../js/submissions.js"></script>
+  <script src="../js/notifications.js"></script>
+  <script src="../js/supervisor.js"></script>
+  <script src="../js/intern.js"></script>
+
+  <script>
+    let currentUser = null;
+    let currentTaskData = null;
+    let selectedRealFiles = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      currentUser = await window.App.initPage();
+      if (!currentUser) return;
+
+      renderNavigation();
+      await loadTaskData();
+    });
+
+    function renderNavigation() {
+      const nav = document.getElementById('taskDetailNav') || document.querySelector('.sidebar-nav');
+      if (!nav) return;
+
+      const isSupervisor = currentUser.role === 'supervisor';
+
+      if (isSupervisor) {
+        nav.innerHTML = `
+          <div class="nav-section-title">Overview</div>
+          <div class="nav-item"><a href="supervisor-dashboard.html" class="nav-link"><i class="fas fa-house nav-icon"></i><span class="nav-label">Dashboard</span></a></div>
+          <div class="nav-item"><a href="interns.html" class="nav-link"><i class="fas fa-users nav-icon"></i><span class="nav-label">Interns</span></a></div>
+          <div class="nav-item active"><a href="tasks.html" class="nav-link"><i class="fas fa-list-check nav-icon"></i><span class="nav-label">Task Management</span></a></div>
+          <div class="nav-section-title">Workflow</div>
+          <div class="nav-item"><a href="reviews.html" class="nav-link"><i class="fas fa-magnifying-glass-check nav-icon"></i><span class="nav-label">Review Submissions</span></a></div>
+          <div class="nav-item"><a href="messages.html" class="nav-link"><i class="fas fa-comments nav-icon"></i><span class="nav-label">Discussion</span></a></div>
+          <div class="nav-item"><a href="reports.html" class="nav-link"><i class="fas fa-chart-pie nav-icon"></i><span class="nav-label">Reports & Analytics</span></a></div>
+        `;
+        document.getElementById('supervisorQuickActions').style.display = 'block';
+        document.getElementById('internWorkArea').style.display = 'none';
+      } else {
+        nav.innerHTML = `
+          <div class="nav-section-title">Internship</div>
+          <div class="nav-item"><a href="intern-dashboard.html" class="nav-link"><i class="fas fa-house nav-icon"></i><span class="nav-label">My Dashboard</span></a></div>
+          <div class="nav-item active"><a href="tasks.html" class="nav-link"><i class="fas fa-list-check nav-icon"></i><span class="nav-label">Assigned Tasks</span></a></div>
+          <div class="nav-item"><a href="submissions.html" class="nav-link"><i class="fas fa-upload nav-icon"></i><span class="nav-label">My Submissions</span></a></div>
+          <div class="nav-item"><a href="messages.html" class="nav-link"><i class="fas fa-comments nav-icon"></i><span class="nav-label">Supervisor Chat</span></a></div>
+          <div class="nav-section-title">Account</div>
+          <div class="nav-item"><a href="notifications.html" class="nav-link"><i class="fas fa-bell nav-icon"></i><span class="nav-label">Notifications</span></a></div>
+          <div class="nav-item"><a href="profile.html" class="nav-link"><i class="fas fa-user-graduate nav-icon"></i><span class="nav-label">My Profile</span></a></div>
+          <div class="nav-item"><a href="settings.html" class="nav-link"><i class="fas fa-sliders nav-icon"></i><span class="nav-label">Settings</span></a></div>
+        `;
+      }
+    }
+
+    async function loadTaskData() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const taskId = urlParams.get('id') || '1';
+
+      const data = await window.Tasks.getById(taskId);
+      if (!data || !data.task) {
+        window.App.showToast('Task not found.', 'error');
+        setTimeout(() => window.location.href = 'tasks.html', 1000);
+        return;
+      }
+
+      currentTaskData = data;
+      const task = data.task;
+
+      document.getElementById('taskBreadcrumbTitle').textContent = task.title;
+      document.getElementById('taskTitleHeader').textContent = task.title;
+      document.getElementById('taskPriorityBadge').innerHTML = window.Tasks.renderPriorityBadge(task.priority);
+      document.getElementById('taskStatusBadge').innerHTML = window.Tasks.renderStatusBadge(task.status);
+      document.getElementById('taskCategoryText').textContent = task.category;
+      document.getElementById('taskDescriptionText').textContent = task.description;
+      document.getElementById('taskOutcomeText').textContent = task.expected_outcome || 'Deliver clean, tested, documented code matching AppDiv specifications.';
+
+      // Instructions
+      const instructions = task.instructions ? task.instructions.split('\n') : ['1. Follow project architecture', '2. Submit code and screenshots'];
+      document.getElementById('taskInstructionsList').innerHTML = instructions.filter(i => i.trim()).map(inst => `
+        <div class="instruction-step">
+          <div class="step-num"><i class="fas fa-chevron-right"></i></div>
+          <div>${inst}</div>
+        </div>
+      `).join('');
+
+      // Meta fields
+      document.getElementById('taskAssignedToName').textContent = task.intern_name || task.assigned_to_name || 'N/A';
+      document.getElementById('taskAssignedByName').textContent = task.created_by_name || 'Supervisor';
+      document.getElementById('taskStartDateText').textContent = window.App.formatDate(task.start_date);
+      document.getElementById('taskDueDateText').textContent = window.App.formatDate(task.due_date);
+      document.getElementById('taskProgressText').textContent = task.progress + '%';
+
+      // Set slider
+      document.getElementById('progressSlider').value = task.progress;
+      document.getElementById('sliderValueText').textContent = task.progress + '%';
+
+      // Render Header Actions
+      renderTaskHeaderActions(task);
+
+      renderComments(data.comments || []);
+      renderSubmissions(data.submissions || []);
+    }
+
+    function renderTaskHeaderActions(task) {
+      const actionsContainer = document.getElementById('taskDetailActions');
+      if (!actionsContainer) return;
+
+      if (currentUser.role === 'intern') {
+        actionsContainer.innerHTML = `
+          <div class="sub-actions-header">
+            <button class="btn btn-github-action" onclick="focusSubmitSection('github')">
+              <i class="fab fa-github"></i> Submit GitHub Repo
+            </button>
+            <button class="btn btn-screenshot-action" onclick="focusSubmitSection('files')">
+              <i class="fas fa-camera"></i> Upload Screenshots
+            </button>
+            <button class="btn btn-primary" onclick="focusSubmitSection('full')">
+              <i class="fas fa-upload"></i> Submit Deliverable
+            </button>
+          </div>
+        `;
+      } else {
+        actionsContainer.innerHTML = `
+          <button class="btn btn-secondary" onclick="window.location.href='reviews.html?task_id=${task.id}'">
+            <i class="fas fa-magnifying-glass-check"></i> View In Review Station
+          </button>
+        `;
+      }
+    }
+
+    function focusSubmitSection(type) {
+      const area = document.getElementById('internWorkArea');
+      if (!area) return;
+      area.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+      if (type === 'github') {
+        document.getElementById('submitGithubUrl').focus();
+      } else if (type === 'files') {
+        document.getElementById('realTaskFileInput').click();
+      } else {
+        document.getElementById('submitDescription').focus();
+      }
+    }
+
+    function validateTaskGithubInput(input) {
+      const val = input.value.trim();
+      const status = document.getElementById('taskGithubValidationStatus');
+      if (!val) {
+        status.textContent = '';
+        return;
+      }
+      const pattern = /^https?:\/\/(www\.)?github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/?$/i;
+      if (pattern.test(val)) {
+        status.innerHTML = '<span style="color:#10B981; font-weight:700;"><i class="fas fa-circle-check"></i> Valid GitHub Repo</span>';
+      } else {
+        status.innerHTML = '<span style="color:#F59E0B; font-weight:600;"><i class="fas fa-triangle-exclamation"></i> Format: https://github.com/user/repo</span>';
+      }
+    }
+
+    function handleRealFileSelect(input) {
+      if (!input.files || input.files.length === 0) return;
+      for (let i = 0; i < input.files.length; i++) {
+        selectedRealFiles.push(input.files[i]);
+      }
+      renderAttachedFiles();
+      input.value = '';
+    }
+
+    function handleTaskDropFiles(e) {
+      e.preventDefault();
+      e.currentTarget.style.borderColor = 'var(--border)';
+      if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        for (let i = 0; i < e.dataTransfer.files.length; i++) {
+          selectedRealFiles.push(e.dataTransfer.files[i]);
+        }
+        renderAttachedFiles();
+      }
+    }
+
+    function renderAttachedFiles() {
+      const container = document.getElementById('attachedFilesList');
+      if (selectedRealFiles.length === 0) {
+        container.innerHTML = '';
+        return;
+      }
+
+      container.innerHTML = '';
+      selectedRealFiles.forEach((f, i) => {
+        const isImage = f.type.startsWith('image/') || /\.(png|jpe?g|gif|webp)$/i.test(f.name);
+        const item = document.createElement('div');
+        item.className = 'upload-thumb-item';
+
+        if (isImage) {
+          const imgUrl = URL.createObjectURL(f);
+          item.innerHTML = `
+            <img src="${imgUrl}" alt="${f.name}">
+            <button type="button" class="upload-thumb-remove" onclick="selectedRealFiles.splice(${i}, 1); renderAttachedFiles();">✕</button>
+            <div class="upload-thumb-name" title="${f.name}">${f.name}</div>
+            <div class="upload-thumb-size">${(f.size / 1024).toFixed(0)} KB (Image)</div>
+          `;
+        } else {
+          item.innerHTML = `
+            <div style="height:60px; display:flex; align-items:center; justify-content:center; font-size:1.8rem; color:#4F46E5;">
+              <i class="fas fa-file"></i>
+            </div>
+            <button type="button" class="upload-thumb-remove" onclick="selectedRealFiles.splice(${i}, 1); renderAttachedFiles();">✕</button>
+            <div class="upload-thumb-name" title="${f.name}">${f.name}</div>
+            <div class="upload-thumb-size">${(f.size / 1024).toFixed(0)} KB</div>
+          `;
+        }
+        container.appendChild(item);
+      });
+    }
+
+    async function handleSubmitWork(e) {
+      e.preventDefault();
+
+      const progress = document.getElementById('progressSlider').value;
+      const githubUrl = document.getElementById('submitGithubUrl').value.trim();
+      const description = document.getElementById('submitDescription').value.trim();
+
+      const submitBtn = document.getElementById('taskSubmitBtn');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting Deliverables...';
+
+      const formData = new FormData();
+      formData.append('task_id', currentTaskData.task.id);
+      formData.append('progress_percentage', progress);
+      formData.append('github_url', githubUrl);
+      formData.append('description', description);
+
+      for (let i = 0; i < selectedRealFiles.length; i++) {
+        formData.append('files[]', selectedRealFiles[i]);
+      }
+
+      const res = await window.Submissions.create(formData);
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Deliverables for Review';
+
+      if (res.success) {
+        window.App.showToast('Deliverables submitted successfully for review!', 'success');
+        selectedRealFiles = [];
+        renderAttachedFiles();
+        document.getElementById('submitWorkForm').reset();
+        await loadTaskData();
+      } else {
+        window.App.showToast(res.message, 'error');
+      }
+    }
+
+    function renderComments(comments) {
+      const container = document.getElementById('taskCommentsContainer');
+
+      if (!comments || comments.length === 0) {
+        container.innerHTML = '<p style="text-align:center; color:var(--text-muted); font-size:0.85rem; padding:16px;">No comments yet. Start the discussion below.</p>';
+        return;
+      }
+
+      container.innerHTML = comments.map(c => {
+        const isMine = parseInt(c.user_id, 10) === parseInt(currentUser.id, 10);
+        const initials = window.App.getInitials(c.user_name || 'U');
+
+        return `
+          <div class="comment-bubble-wrapper ${isMine ? 'mine' : ''}">
+            <div class="avatar avatar-sm">${initials}</div>
+            <div class="comment-bubble">
+              <div class="comment-author-row">
+                <span>${c.user_name} (${c.user_role})</span>
+                <span class="comment-time">${window.App.formatRelativeTime(c.created_at)}</span>
+              </div>
+              <div class="comment-text">${c.comment}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.scrollTop = container.scrollHeight;
+    }
+
+    async function handleSendComment() {
+      const input = document.getElementById('newCommentInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const res = await window.Submissions.addComment(currentTaskData.task.id, text);
+      if (res.success) {
+        input.value = '';
+        await loadTaskData();
+      } else {
+        window.App.showToast(res.message, 'error');
+      }
+    }
+
+    function renderSubmissions(subs) {
+      const container = document.getElementById('taskSubmissionsList');
+
+      if (!subs || subs.length === 0) {
+        container.innerHTML = '<p style="font-size:0.8rem; color:var(--text-muted);">No submissions for this task yet.</p>';
+        return;
+      }
+
+      container.innerHTML = subs.map(s => {
+        // Separate screenshots and documents
+        const images = [];
+        const documents = [];
+        if (s.files && s.files.length) {
+          s.files.forEach(f => {
+            if (/\.(png|jpe?g|gif|webp)$/i.test(f.file_name)) {
+              images.push(f);
+            } else {
+              documents.push(f);
+            }
+          });
+        }
+
+        let imagesHtml = '';
+        if (images.length > 0) {
+          imagesHtml = `
+            <div style="margin-top:8px;">
+              <div style="font-size:0.72rem; font-weight:700; color:var(--text-muted); margin-bottom:4px;">Screenshots:</div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                ${images.map(img => `
+                  <div onclick="openLightbox('../api/files/download.php?id=${img.id}&inline=1', '${img.file_name}', '../api/files/download.php?id=${img.id}')" style="cursor:pointer; width:64px; height:48px; border-radius:6px; overflow:hidden; border:1px solid var(--border);" title="View ${img.file_name}">
+                    <img src="../api/files/download.php?id=${img.id}&inline=1" alt="${img.file_name}" style="width:100%; height:100%; object-fit:cover;">
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        let docsHtml = '';
+        if (documents.length > 0) {
+          docsHtml = `
+            <div style="margin-top:6px; display:flex; flex-direction:column; gap:4px;">
+              ${documents.map(f => `
+                <a href="../api/files/download.php?id=${f.id}" class="file-chip" style="text-decoration:none; padding:4px 8px; font-size:0.75rem;" target="_blank">
+                  <i class="fas fa-file-arrow-down"></i> ${f.file_name} (${f.formatted_size})
+                </a>
+              `).join('')}
+            </div>
+          `;
+        }
+
+        const githubHtml = s.github_url ? `
+          <div style="margin-top:6px;">
+            <a href="${s.github_url}" target="_blank" class="github-repo-card" style="padding:6px 10px; font-size:0.78rem;">
+              <i class="fab fa-github"></i>
+              <span style="max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">GitHub Repo</span>
+              <i class="fas fa-external-link" style="font-size:0.6rem;"></i>
+            </a>
+          </div>
+        ` : '';
+
+        return `
+          <div style="background:var(--border-light); padding:14px; border-radius:var(--radius); font-size:0.825rem; margin-bottom:10px; border-left:3px solid ${s.status === 'approved' ? '#10B981' : s.status === 'revision_required' ? '#EF4444' : '#4F46E5'};">
+            <div style="display:flex; justify-content:space-between; align-items:center; font-weight:700; margin-bottom:6px;">
+              <span>Submission #${s.submission_number}</span>
+              ${window.Tasks.renderStatusBadge(s.status)}
+            </div>
+            <div style="color:var(--text-primary); margin-bottom:6px; line-height:1.4;">${s.description}</div>
+            ${githubHtml}
+            ${imagesHtml}
+            ${docsHtml}
+            <div style="font-size:0.725rem; color:var(--text-muted); margin-top:8px; border-top:1px solid rgba(0,0,0,0.05); padding-top:6px; display:flex; justify-content:space-between;">
+              <span>${window.App.formatDate(s.submitted_at)}</span>
+              <span>Progress: <strong style="color:var(--primary);">${s.progress_percentage}%</strong></span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openLightbox(imgSrc, title, downloadUrl) {
+      const modal = document.getElementById('screenshotLightbox');
+      const img = document.getElementById('lightboxImage');
+      const titleEl = document.getElementById('lightboxTitle');
+      const downloadBtn = document.getElementById('lightboxDownloadBtn');
+
+      img.src = imgSrc;
+      titleEl.textContent = title || 'Screenshot Deliverable Preview';
+      downloadBtn.href = downloadUrl || imgSrc;
+
+      modal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      const modal = document.getElementById('screenshotLightbox');
+      modal.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    function supervisorApproveTask() {
+      const lastSub = currentTaskData.submissions && currentTaskData.submissions.length ? currentTaskData.submissions[0] : null;
+      if (!lastSub) {
+        window.App.showToast('No submissions found to approve.', 'warning');
+        return;
+      }
+
+      window.App.showConfirm(
+        'Approve Task',
+        `Are you sure you want to approve this submission and mark "${currentTaskData.task.title}" as completed?`,
+        async () => {
+          const res = await window.Submissions.review(lastSub.id, 'approve', 'Excellent work! Approved.');
+          if (res.success) {
+            window.App.showToast('Task approved and completed!', 'success');
+            await loadTaskData();
+          } else {
+            window.App.showToast(res.message, 'error');
+          }
+        }
+      );
+    }
+
+    function supervisorRequestRevision() {
+      const lastSub = currentTaskData.submissions && currentTaskData.submissions.length ? currentTaskData.submissions[0] : null;
+      if (!lastSub) {
+        window.App.showToast('No submissions found to request revision on.', 'warning');
+        return;
+      }
+
+      const reason = prompt('Please provide specific feedback/reason for revision:');
+      if (reason) {
+        (async () => {
+          const res = await window.Submissions.review(lastSub.id, 'revision', reason);
+          if (res.success) {
+            window.App.showToast('Revision requested.', 'warning');
+            await loadTaskData();
+          } else {
+            window.App.showToast(res.message, 'error');
+          }
+        })();
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Intern Management — AppDiv InternFlow</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <img src="../assets/images/appdiv-logo.png" alt="AppDiv Logo" class="sidebar-logo-img">
+        <div class="sidebar-brand-text">
+          <span class="sidebar-brand-name">AppDiv</span>
+          <span class="sidebar-brand-sub">InternFlow</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-title">Overview</div>
+        <div class="nav-item" data-page="dashboard"><a href="supervisor-dashboard.html" class="nav-link"><i class="fas fa-house nav-icon"></i><span class="nav-label">Dashboard</span></a></div>
+        <div class="nav-item active" data-page="interns"><a href="interns.html" class="nav-link"><i class="fas fa-users nav-icon"></i><span class="nav-label">Interns</span></a></div>
+        <div class="nav-item" data-page="tasks"><a href="tasks.html" class="nav-link"><i class="fas fa-list-check nav-icon"></i><span class="nav-label">Task Management</span></a></div>
+
+        <div class="nav-section-title">Workflow</div>
+        <div class="nav-item" data-page="reviews"><a href="reviews.html" class="nav-link"><i class="fas fa-magnifying-glass-check nav-icon"></i><span class="nav-label">Review Submissions</span></a></div>
+        <div class="nav-item" data-page="messages"><a href="messages.html" class="nav-link"><i class="fas fa-comments nav-icon"></i><span class="nav-label">Discussion</span></a></div>
+        <div class="nav-item" data-page="reports"><a href="reports.html" class="nav-link"><i class="fas fa-chart-pie nav-icon"></i><span class="nav-label">Reports & Analytics</span></a></div>
+
+        <div class="nav-section-title">System</div>
+        <div class="nav-item" data-page="notifications"><a href="notifications.html" class="nav-link"><i class="fas fa-bell nav-icon"></i><span class="nav-label">Notifications</span></a></div>
+        <div class="nav-item" data-page="profile"><a href="profile.html" class="nav-link"><i class="fas fa-user-tie nav-icon"></i><span class="nav-label">Profile</span></a></div>
+        <div class="nav-item" data-page="settings"><a href="settings.html" class="nav-link"><i class="fas fa-sliders nav-icon"></i><span class="nav-label">Settings</span></a></div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="sidebar-btn-logout" onclick="window.App.showConfirm('Sign Out', 'Are you sure you want to end your current session?', () => window.Auth.logout(), null, 'danger')">
+          <i class="fas fa-right-from-bracket"></i>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <header class="topnav">
+        <div class="topnav-left">
+          <button class="hamburger-btn" onclick="window.App.toggleSidebar()"><i class="fas fa-bars"></i></button>
+          <div class="breadcrumb">
+            <a href="supervisor-dashboard.html">AppDiv</a>
+            <span>/</span>
+            <span class="breadcrumb-current">Intern Management</span>
+          </div>
+        </div>
+
+        <div class="topnav-right">
+          <button class="theme-toggle-btn" onclick="window.App.toggleTheme()"><i class="fas fa-moon"></i></button>
+          <button class="notif-trigger-btn" onclick="window.location.href='notifications.html'"><i class="fas fa-bell"></i><span class="notif-dot" id="notifBadge" style="display:none;"></span></button>
+
+          <div class="user-menu-wrapper">
+            <button class="user-trigger" id="userTrigger">
+              <div class="avatar avatar-sm" id="userAvatar">RM</div>
+              <div class="user-meta">
+                <div class="user-meta-name" id="userName">Raju Mesfin</div>
+                <div class="user-meta-role" id="userRole">Supervisor</div>
+              </div>
+              <i class="fas fa-chevron-down" style="font-size:0.75rem; color:var(--text-muted);"></i>
+            </button>
+            <div class="dropdown-menu" id="userDropdown">
+              <a href="profile.html" class="dropdown-item"><i class="fas fa-user"></i> My Profile</a>
+              <a href="settings.html" class="dropdown-item"><i class="fas fa-gear"></i> Settings</a>
+              <div class="dropdown-divider"></div>
+              <div class="dropdown-item danger" onclick="window.Auth.logout()"><i class="fas fa-right-from-bracket"></i> Sign Out</div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="page-header">
+        <div class="page-title-group">
+          <h1 class="page-title">Intern Directory & Management</h1>
+          <p class="page-subtitle">Manage intern accounts, generate onboarding credentials, and track progress.</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-secondary" onclick="window.App.showModal('supervisorsModal')">
+            <i class="fas fa-user-shield"></i> Manage Supervisors
+          </button>
+          <button class="btn btn-primary" onclick="window.App.showModal('createInternModal')">
+            <i class="fas fa-user-plus"></i> + Create New Intern
+          </button>
+        </div>
+      </div>
+
+      <div class="page-body">
+        <!-- Search and Filter Bar -->
+        <div class="card" style="padding:16px 20px; margin-bottom:24px;">
+          <div style="display:flex; gap:16px; align-items:center; flex-wrap:wrap;">
+            <div style="flex:1; min-width:260px; position:relative;">
+              <i class="fas fa-magnifying-glass" style="position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--text-muted);"></i>
+              <input type="text" id="internSearchInput" class="form-input" style="padding-left:40px;" placeholder="Search intern by name, email, university, or position..." oninput="handleInternSearch()">
+            </div>
+
+            <div style="display:flex; gap:10px; align-items:center;">
+              <select id="internStatusFilter" class="form-select" style="width:160px;" onchange="handleInternSearch()">
+                <option value="all">All Statuses</option>
+                <option value="active">Active Only</option>
+                <option value="inactive">Inactive Only</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interns Grid Container -->
+        <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:20px;" id="internsCardsGrid">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Intern Modal -->
+  <div class="modal-overlay" id="createInternModal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 class="modal-title"><i class="fas fa-user-plus" style="color:var(--primary); margin-right:8px;"></i> Create Intern Account</h3>
+        <button class="modal-close" data-modal-close><i class="fas fa-xmark"></i></button>
+      </div>
+      <form id="createInternForm" onsubmit="handleCreateInternSubmit(event)">
+        <div class="modal-body">
+          <p style="font-size:0.875rem; color:var(--text-secondary); margin-bottom:20px;">
+            Fill in the intern details. The system will automatically generate a secure temporary password.
+          </p>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Full Name *</label>
+              <input type="text" id="internFullName" class="form-input" placeholder="e.g. Geleta Korma" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email Address *</label>
+              <input type="email" id="internEmail" class="form-input" placeholder="e.g. geleta@internflow.com" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Phone Number</label>
+              <input type="text" id="internPhone" class="form-input" placeholder="+251 911 000 000">
+            </div>
+            <div class="form-group">
+              <label class="form-label">University / Institution *</label>
+              <input type="text" id="internUniversity" class="form-input" placeholder="e.g. Addis Ababa University" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Department / Field *</label>
+              <input type="text" id="internDepartment" class="form-input" placeholder="e.g. Software Engineering" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Internship Position / Role *</label>
+              <input type="text" id="internPosition" class="form-input" placeholder="e.g. Frontend Development Intern" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Start Date *</label>
+              <input type="date" id="internStartDate" class="form-input" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">End Date *</label>
+              <input type="date" id="internEndDate" class="form-input" required>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-modal-close>Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="fas fa-check"></i> Create Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Credentials Success Modal -->
+  <div class="modal-overlay" id="credentialsSuccessModal">
+    <div class="modal" style="max-width:480px; text-align:center;">
+      <div class="modal-body" style="padding:32px 28px;">
+        <div style="width:60px; height:60px; border-radius:50%; background:#ECFDF5; color:#10B981; font-size:1.8rem; display:flex; align-items:center; justify-content:center; margin:0 auto 16px;">
+          <i class="fas fa-check"></i>
+        </div>
+        <h3 style="font-size:1.3rem; font-weight:800; color:var(--text-primary); margin-bottom:6px;">Intern Account Created!</h3>
+        <p style="font-size:0.875rem; color:var(--text-secondary); margin-bottom:20px;">
+          The temporary login credentials have been generated for the intern.
+        </p>
+
+        <div style="background:#F8FAFC; border:1.5px dashed #CBD5E1; border-radius:12px; padding:18px; text-align:left; margin-bottom:18px; font-size:0.875rem;">
+          <div style="margin-bottom:8px;"><strong>Full Name:</strong> <span id="credInternName">--</span></div>
+          <div style="margin-bottom:8px;"><strong>Login Email:</strong> <span id="credInternEmail">--</span></div>
+          <div><strong>Temporary Password:</strong> <code style="background:#EEF2FF; color:#4F46E5; padding:3px 8px; border-radius:4px; font-weight:700;" id="credInternPass">--</code></div>
+        </div>
+
+        <div style="background:#FFFBEB; border:1px solid #FDE68A; border-radius:8px; padding:10px; font-size:0.78rem; color:#92400E; margin-bottom:20px; text-align:left;">
+          <i class="fas fa-triangle-exclamation"></i> <strong>First Login Notice:</strong> The intern will be prompted to change their temporary password upon their first login.
+        </div>
+
+        <div style="display:flex; gap:10px; justify-content:center;">
+          <button class="btn btn-secondary" onclick="copyCredentials()"><i class="fas fa-copy"></i> Copy Credentials</button>
+          <button class="btn btn-primary" data-modal-close>Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manage Supervisors Modal -->
+  <div class="modal-overlay" id="supervisorsModal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 class="modal-title"><i class="fas fa-user-shield" style="color:var(--primary); margin-right:8px;"></i> Manage Supervisors</h3>
+        <button class="modal-close" data-modal-close><i class="fas fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="table-responsive">
+          <table class="data-table" style="margin-bottom:20px;">
+            <thead>
+              <tr>
+                <th>Supervisor Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="supervisorsTableBody">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <h4 style="font-weight:700; font-size:0.95rem; margin-bottom:12px; border-top:1px solid var(--border); padding-top:16px;">
+          + Add New Supervisor Account
+        </h4>
+        <form id="addSupervisorForm" onsubmit="handleAddSupervisor(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Full Name *</label>
+              <input type="text" id="supName" class="form-input" placeholder="e.g. Abebe Bikila" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email Address *</label>
+              <input type="email" id="supEmail" class="form-input" placeholder="e.g. abebe@appdiv.com" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Department</label>
+              <input type="text" id="supDept" class="form-input" value="AppDiv System Development">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Position Role</label>
+              <input type="text" id="supPosition" class="form-input" value="Engineering Supervisor">
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Add Supervisor</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/tasks.js"></script>
+  <script src="../js/submissions.js"></script>
+  <script src="../js/notifications.js"></script>
+  <script src="../js/supervisor.js"></script>
+
+  <script>
+    let currentUser = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      currentUser = await window.App.initPage('supervisor');
+      if (!currentUser) return;
+      window.App.setSidebarActive('interns');
+
+      await renderInternDirectory();
+      await renderSupervisorsTable();
+    });
+
+    async function renderInternDirectory() {
+      const search = document.getElementById('internSearchInput').value;
+      const status = document.getElementById('internStatusFilter').value;
+      await window.Supervisor.renderInternCards('internsCardsGrid', search, status);
+    }
+
+    function handleInternSearch() {
+      renderInternDirectory();
+    }
+
+    async function handleCreateInternSubmit(e) {
+      e.preventDefault();
+
+      const fullName = document.getElementById('internFullName').value.trim();
+      const email = document.getElementById('internEmail').value.trim();
+      const phone = document.getElementById('internPhone').value.trim();
+      const university = document.getElementById('internUniversity').value.trim();
+      const department = document.getElementById('internDepartment').value.trim();
+      const position = document.getElementById('internPosition').value.trim();
+      const startDate = document.getElementById('internStartDate').value;
+      const endDate = document.getElementById('internEndDate').value;
+
+      const res = await window.Supervisor.createIntern({
+        full_name: fullName,
+        email,
+        phone,
+        university,
+        department,
+        position,
+        start_date: startDate,
+        end_date: endDate
+      });
+
+      if (res.success) {
+        window.App.hideModal('createInternModal');
+        document.getElementById('createInternForm').reset();
+
+        // Show credentials modal
+        document.getElementById('credInternName').textContent = res.data.user.full_name;
+        document.getElementById('credInternEmail').textContent = res.data.user.email;
+        document.getElementById('credInternPass').textContent = res.data.temporary_password;
+
+        window.App.showModal('credentialsSuccessModal');
+        await renderInternDirectory();
+      } else {
+        window.App.showToast(res.message, 'error');
+      }
+    }
+
+    function copyCredentials() {
+      const email = document.getElementById('credInternEmail').textContent;
+      const pass = document.getElementById('credInternPass').textContent;
+      navigator.clipboard.writeText(`AppDiv Login Credentials:\nEmail: ${email}\nTemporary Password: ${pass}`);
+      window.App.showToast('Credentials copied to clipboard!', 'success');
+    }
+
+    async function resetInternPassword(userId, userName) {
+      window.App.showConfirm(
+        'Reset Temporary Password',
+        `Are you sure you want to generate a new temporary password for <strong>${userName}</strong>?`,
+        async () => {
+          const res = await window.Supervisor.resetInternPassword(userId);
+          if (res.success) {
+            document.getElementById('credInternName').textContent = res.data.full_name;
+            document.getElementById('credInternEmail').textContent = res.data.email;
+            document.getElementById('credInternPass').textContent = res.data.temporary_password;
+            window.App.showModal('credentialsSuccessModal');
+          } else {
+            window.App.showToast(res.message, 'error');
+          }
+        },
+        null,
+        'warning'
+      );
+    }
+
+    async function renderSupervisorsTable() {
+      const tbody = document.getElementById('supervisorsTableBody');
+      const res = await window.App.apiCall('users/list.php?role=supervisor');
+      const supervisors = res.success ? (res.data.users || []) : [];
+
+      tbody.innerHTML = supervisors.map(s => `
+        <tr>
+          <td>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <div class="avatar avatar-xs">${window.App.getInitials(s.full_name)}</div>
+              <strong>${s.full_name}</strong>
+            </div>
+          </td>
+          <td>${s.email}</td>
+          <td>${s.internship_position || s.department || 'Supervisor'}</td>
+          <td><span class="badge badge-active">${s.status || 'active'}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    async function handleAddSupervisor(e) {
+      e.preventDefault();
+      const name = document.getElementById('supName').value.trim();
+      const email = document.getElementById('supEmail').value.trim();
+      const department = document.getElementById('supDept').value.trim();
+      const position = document.getElementById('supPosition').value.trim();
+
+      const res = await window.Supervisor.createSupervisor({
+        full_name: name,
+        email,
+        department,
+        position
+      });
+
+      if (res.success) {
+        window.App.showToast(`Supervisor "${name}" created! Password: ${res.data.temporary_password}`, 'success');
+        document.getElementById('addSupervisorForm').reset();
+        await renderSupervisorsTable();
+      } else {
+        window.App.showToast(res.message, 'error');
+      }
+    }
+  </script>
+</body>
+</html>
